@@ -27,3 +27,12 @@ def test_sources_count():
     r = client.get("/api/sources")
     assert r.status_code == 200
     assert r.json()["count"] >= 10
+
+
+def test_state_ranking():
+    r = client.get("/api/nigeria/state-ranking")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["count"] == 9
+    assert body["data"][0]["state"] == "Rivers"
+    assert body["latest_month"] == "2026-05"
