@@ -180,13 +180,29 @@
       <div class="wrap">
         <div class="section-head">
           <div><p class="label">04 <span class="sep">/</span> Method and data notes</p><h2 id="method-title">How I built the 2025 view.</h2></div>
-          <p class="section-intro">I parse the published tables, keep values and blanks as published, match operators with stable keys, test the totals, and publish one clean dataset to the page and API.</p>
+          <p class="section-intro">I start from the published tables. I keep each value and each blank as the source prints it, match companies with a stable key, check the totals against the report, and publish one clean dataset to this page and the API.</p>
         </div>
         <ol class="method-list">
-          <li><span class="method-num">01</span><div><h3>Collect and hash each source file</h3><p>NUPRC 2025 Annual Report (Nov 2026), NEITI 2024 Oil and Gas Audit (published 15 Dec 2026), the NOSDRA Gas Flare Tracker and the other files in the source manifest. Each file is held with a SHA-256 hash.</p></div></li>
-          <li><span class="method-num">02</span><div><h3>Parse the operator tables</h3><p>Table 19 gives gas produced, gas used and gas flared for 67 operators. Table 12 gives oil and condensate production for 64 operators. I read both PDF tables line by line and check the row counts and totals against the published report.</p></div></li>
-          <li><span class="method-num">03</span><div><h3>Match and calculate the gap</h3><p>I match operators with a stable key. 55 appear in both tables. For each matched operator I calculate flare intensity, share of national flaring, and excess above the national average intensity. One-sided records stay visible with blank fields.</p></div></li>
-          <li><span class="method-num">04</span><div><h3>Test, then publish</h3><p>57 dbt build checks pass, including exact totals for the 2025 gas and oil tables, unique operator keys, non-negative flaring and the 2024 Russia reconciliation gap. The page and API read the same tested export.</p></div></li>
+          <li class="method-step">
+            <div class="method-top"><span class="method-num">01</span><span class="method-stage">Sources</span></div>
+            <h3>Collect and fingerprint each source file</h3>
+            <p>I download each official file: the NUPRC 2025 Annual Report (Nov 2026), the NEITI 2024 Oil and Gas Audit (published 15 Dec 2026), the NOSDRA Gas Flare Tracker, and the other files in the source list. I record a SHA-256 hash for every file, so anyone can confirm I worked from the same copy.</p>
+          </li>
+          <li class="method-step">
+            <div class="method-top"><span class="method-num">02</span><span class="method-stage">Tables</span></div>
+            <h3>Read the published operator tables</h3>
+            <p>Table 19 gives gas produced, gas used and gas flared for 67 operators. Table 12 gives oil and condensate production for 64 operators. I read both tables from the PDF line by line, then check the row counts and totals against the published report.</p>
+          </li>
+          <li class="method-step">
+            <div class="method-top"><span class="method-num">03</span><span class="method-stage">Matching</span></div>
+            <h3>Match the operators and measure the gap</h3>
+            <p>I give each operator one stable key and match the two tables. 55 operators appear in both. For each matched operator I calculate flare intensity, share of national flaring, and excess above the national average intensity. An operator that appears in only one table stays visible, with the missing fields left blank.</p>
+          </li>
+          <li class="method-step">
+            <div class="method-top"><span class="method-num">04</span><span class="method-stage">Release</span></div>
+            <h3>Check the totals, then publish</h3>
+            <p>Before release I check the data against the published report: total gas produced, total gas flared, non-negative flaring, and one unique record for each operator. The page, the downloads and the API all read the same verified dataset.</p>
+          </li>
         </ol>
         <div class="notes-list">
           <div class="note-row"><p class="label">Current year</p><div><h3>Why 2025, and where 2024 sits.</h3><p>The newest NEITI audit is 2024. NEITI published it on 15 Dec 2026, and it covers 1 Jan to 31 Dec 2024. There is no NEITI 2025 audit yet. The current operator-level 2025 numbers come from the NUPRC 2025 Annual Report. I use NEITI 2024 for the audited 2024 benchmark and year-on-year change.</p></div></div>
@@ -198,7 +214,7 @@
           <div><strong id="ctx-wb">6.60 bcm</strong><span>World Bank satellite estimate for Nigeria, 2025</span></div>
           <div><strong id="ctx-neiti">190.55 Bscf</strong><span>NEITI audited gas flared in 2024</span></div>
           <div><strong id="ctx-excess">86.7 Bscf</strong><span>flared above the national intensity average</span></div>
-          <div><strong>57 / 57</strong><span>dbt build checks pass</span></div>
+          <div><strong>11 / 11</strong><span>source files held with a SHA-256 hash</span></div>
         </div>
       </div>
     </section>
