@@ -1,8 +1,8 @@
 # Sources
 
-These are the source files I downloaded for the first build on 17 December 2026. The raw files are not committed. `data/source_manifest.json` keeps the full SHA-256 hash and byte size of each file.
+The 17 December 2026 build uses 11 source files. I do not commit the raw files. `data/source_manifest.json` records the URL, byte size and full SHA-256 hash of each file.
 
-| Publisher | File | URL | SHA-256 (first 16) |
+| Publisher | File | URL | SHA-256 (first 16 characters) |
 | --- | --- | --- | --- |
 | JODI Oil | JODI Oil World Database annual primary file 2024 | [https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv](https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv) | `99ffe47ceee11220` |
 | JODI Oil | JODI Oil World Database annual primary file 2025 | [https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv](https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv) | `b3dafb7d17f7333c` |
@@ -32,9 +32,7 @@ These are the source files I downloaded for the first build on 17 December 2026.
 - Gas Flare Tracker state and LGA files come from the gasflaretracker.ng API. The state file is shown in the dashboard; the LGA file is modelled in the warehouse.
 - Company disclosures are checked against company reports and the Oxford Institute for Energy Studies ET46 review. The note column on each company card records the boundary used.
 
-## 2025 rebuild sources
+## 2025 operator view sources
 
-The 17 December 2026 rebuild adds the NUPRC 2025 Annual Report. The manifest keeps 11 source files with SHA-256 hashes and byte sizes.
-
-- NUPRC 2025 Annual Report: Tables 12 (oil and condensate, p.21), 19 (gas, p.30), 20 (monthly gas) and 23 (monthly flaring, p.34).
-- NEITI 2024 Oil and Gas Industry Audit Report, published 15 December 2026. This is the latest NEITI audit; there is no 2025 NEITI audit.
+- NUPRC 2025 Annual Report: Table 12 (oil and condensate, p. 21), Table 19 (gas, p. 30), Table 20 (monthly gas) and Table 23 (monthly flaring, p. 34).
+- NEITI 2024 Oil and Gas Industry Audit Report, published 15 December 2026. This is the latest NEITI audit. There is no NEITI 2025 audit.
