@@ -24,6 +24,7 @@ The first version was a country-level checker. It could show where two published
 - **Some smaller producers flare most of their gas.** Antan flared 64.47% of its gas at 98.81 m³/bbl. General Hydrocarbons flared 99.69% of its gas at 252.67 m³/bbl. SEPNU flared at 15.98 m³/bbl.
 - **Flaring grew faster than production.** From 2024 to 2025, gas production rose 8.8%, from 2,505,533.45 MMscf to 2,727,130.8 MMscf. Flaring rose 13.5%, from 190.55 Bscf to 216.26 Bscf. The share of gas flared rose from 7.61% to 7.93%.
 - **The latest tracker month is May 2026.** The NOSDRA Gas Flare Tracker reports 0.632 bcm flared across 9 states for that month. It is state-level data and does not name a company. I show it as a separate monthly trend and keep it out of the operator table.
+- **States flare in three places.** In May 2026, Rivers (0.241 bcm, 38.1%), Delta (0.214 bcm, 33.9%) and Bayelsa (0.096 bcm, 15.2%) account for 87.2% of tracked flaring across 9 reporting states. Over the last 12 months, Delta leads with 1.878 bcm (32.25%), just ahead of Rivers at 1.726 bcm (29.65%).
 
 ## How I built the 2025 view
 
@@ -63,6 +64,8 @@ The World Bank satellite tracker estimates 6.60 bcm of flaring for Nigeria in 20
 - **Company profile:** choosing an operator opens its 2025 record with eight figures, the gap calculation and the source tables. A company selector jumps straight to any of the 76 records.
 - **Register:** all 76 records with search, filter, six sort options and pagination across 8 pages.
 - **Monthly trend:** NUPRC monthly gas production, flaring and flared share for 2025, plus the separate NOSDRA state-level tracker through May 2026. Charts work with pointer, touch and keyboard and show a readout for each month.
+- **State flare ranking:** the Gas Flare Tracker state file ranked for the latest month (May 2026) and for the last 12 months. Each state shows flared volume, share of tracked flaring, and change against the previous period.
+- **Compare operators:** pick two or three operators and line up nine 2025 measures side by side: gas produced, gas flared, share of national flaring, flared share of own gas, flare intensity, excess above the national average, oil and condensate, and both ranks.
 - **Method and sources:** the method and data notes shown on the page, and the full source list with the URL, byte size and SHA-256 hash of each of the 11 source files.
 - **Downloads:** the operator records PDF (`petrotrace-operator-records-2025.pdf`, 3 pages with the PetroTrace logo, summary strip, all 76 records, notes and sources), the branded Excel workbook (`petrotrace-operator-records-2025.xlsx`, logo header, styled table with filters and a notes sheet), and a raw CSV of the 76 records.
 
@@ -73,6 +76,7 @@ The page is a static dashboard. It shows no raw JSON link and loads the generate
 ```text
 api/                  FastAPI JSON service
 dashboard/            Static dashboard, script, styles, logo, data.json, operator records PDF and Excel workbook
+dashboard/api/        Public JSON API as Vercel Python functions (standard library only)
 data/processed/       Exported marts as CSV
 data/source_manifest.json
 dbt/models/staging/   Source cleanup views
@@ -115,10 +119,11 @@ Open `http://127.0.0.1:8080` for the dashboard and `http://127.0.0.1:8000/docs` 
 
 ## API
 
-The API reads the same `dashboard/data.json` that the dashboard loads. Every endpoint returns JSON with the build time.
+The public API runs at `https://petrotrace.vercel.app`. It reads the same `dashboard/data.json` that the dashboard loads. Every endpoint returns JSON with the build time, sends `Access-Control-Allow-Origin: *`, and needs no key.
 
 | Endpoint | What it returns |
 | --- | --- |
+| `GET /api` | Health status and the endpoint list |
 | `GET /api/health` | Build status and build time |
 | `GET /api/summary` | Row counts, 2025 totals and context metrics |
 | `GET /api/reconciliation?country=Nigeria&year=2024` | Country-year production and flaring comparison |
@@ -128,20 +133,24 @@ The API reads the same `dashboard/data.json` that the dashboard loads. Every end
 | `GET /api/nigeria/operator-gap` | 2025 operator gas, oil, flaring and gap calculations |
 | `GET /api/nigeria/monthly` | 2025 monthly gas production and flaring |
 | `GET /api/nigeria/flare-latest` | Latest state flare records |
+| `GET /api/nigeria/state-ranking` | State flare ranking for the latest month and the last 12 months |
 | `GET /api/nigeria/spills` | Monthly spill counts and recent operator records |
 | `GET /api/sources` | Source file manifest with URLs and hashes |
+
+The live API is a set of Vercel Python functions in `dashboard/api/`. They use only the Python standard library and read `dashboard/data.json` at runtime. The local FastAPI service in `api/main.py` serves the same endpoints from the same file.
 
 ## Checks I ran
 
 On 17 December 2026:
 
-- `dbt build --profiles-dir . --project-dir .`: 57 of 57 checks passed. That includes 14 seeds, 28 models and 15 data tests. The build checks exact totals for the 2025 NUPRC gas and oil tables, unique operator keys, non-negative flaring, accepted disclosure scores and that Russia stays `HOLD`.
-- `PYTHONPATH=src:. python3 -m pytest -q`: 4 API tests passed.
-- Dashboard checks in Chromium: all five ranking measures, all five operator sets, ranking-row selection, company selector on matched, gas-only, oil-only and zero-flaring profiles, all three trend measures, pointer hover and keyboard arrows on the charts, register search, filter, six sorts, pagination across 8 pages, table-row selection, downloads and mobile menu. The raw CSV has 77 lines (header plus 76 records). The PDF and Excel workbook download on desktop and mobile. No console errors.
-- Width checks at 360, 390, 768, 1024 and 1440 px: no page overflow and no table overflow. No console errors.
+- `dbt build --profiles-dir . --project-dir .`: 59 of 59 checks passed. That includes 14 seeds, 29 models and 16 data tests. The build checks exact totals for the 2025 NUPRC gas and oil tables, unique operator keys, non-negative flaring, accepted disclosure scores, one row per state in the state ranking and that Russia stays `HOLD`.
+- `PYTHONPATH=src:. python3 -m pytest -q`: 5 API tests passed.
+- Dashboard checks in Chromium: all five ranking measures, all five operator sets, ranking-row selection, company selector on matched, gas-only, oil-only and zero-flaring profiles, all three trend measures, pointer hover and keyboard arrows on the charts, register search, filter, six sorts, pagination across 8 pages, table-row selection, downloads and mobile menu. The state ranking switches between the latest month and the last 12 months. The comparison table lines up three operators, swaps a repeated pick, and drops to two columns when Operator C is set to None. The raw CSV has 77 lines (header plus 76 records). The PDF and Excel workbook download on desktop and mobile. No console errors.
+- Width checks at 360, 390, 768, 1024 and 1440 px: no page overflow. The comparison table scrolls inside its own shell at 390 px. No console errors.
 - axe-core WCAG 2.0 and 2.1 A/AA scan at 390 and 1440 px: 0 violations.
+- Live API checks on `https://petrotrace.vercel.app`: all 12 endpoints returned 200 with JSON and `Access-Control-Allow-Origin: *`. `/api/nigeria/state-ranking` returned 9 states and `/api/nigeria/operator-gap` returned 76 records.
 
-I have not deployed the API publicly. I have not had an outside reviewer check the data model.
+I have not had an outside reviewer check the data model.
 
 ## Limits
 
@@ -156,11 +165,10 @@ I have not deployed the API publicly. I have not had an outside reviewer check t
 ## What I want to add next
 
 1. A one-page operator brief for outreach, built from a real operator row.
-2. A state-level view of the Gas Flare Tracker data, with state ranking and a map.
-3. A public API deployment so companies can pull the same verified dataset.
-4. A scheduled refresh that compares new file hashes with the last build and opens a quality issue when a source changes quietly.
-5. A source-by-source PDF parser test set so the NUPRC and NEITI extraction can be checked without opening files by hand.
-6. An outside review of the operator matching and boundary choices with someone who works in upstream reporting.
+2. A multi-year operator history from earlier NEITI audits, so each company shows a trend.
+3. A scheduled refresh that compares new file hashes with the last build and opens a quality issue when a source changes quietly.
+4. A source-by-source PDF parser test set so the NUPRC and NEITI extraction can be checked without opening files by hand.
+5. An outside review of the operator matching and boundary choices with someone who works in upstream reporting.
 
 ## Contact
 
