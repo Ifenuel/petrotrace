@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#0b1112">
   <meta name="description" content="PetroTrace compares 2025 Nigerian upstream operator gas flaring with oil and condensate production, using NUPRC 2025 Annual Report tables and NEITI 2024 audit data.">
   <title>PetroTrace | Nigeria upstream gas flare gap</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -108,7 +109,10 @@
         <div class="register" id="register" aria-labelledby="table-title">
           <div class="register-head">
             <div><p class="label">Company register <span class="sep">/</span> 2025</p><h3 id="table-title">All 76 operator records</h3></div>
-            <a class="text-action" id="download-csv" href="#">Download operator table (CSV)</a>
+            <div class="register-actions">
+              <a class="text-action primary-action" id="download-report" href="petrotrace-operator-gap-2025.pdf" download>Download report (PDF)</a>
+              <a class="text-action" id="download-csv" href="#">Download data (CSV)</a>
+            </div>
           </div>
           <div class="table-controls">
             <label class="field" for="operator-search">Search company<input id="operator-search" type="search" placeholder="NEPL, Seplat, Chevron..." autocomplete="off"></label>

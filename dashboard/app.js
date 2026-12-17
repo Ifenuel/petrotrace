@@ -549,13 +549,32 @@
   function downloadCsv() {
     const d = state.data;
     if (!d) { toast('Data is still loading'); return; }
-    const cols = ['operator', 'operator_key', 'contract_type', 'oil_plus_condensate_bbl', 'gas_produced_mmscf', 'gas_utilised_mmscf', 'flared_mmscf', 'pct_of_own_gas_flared', 'flare_intensity_m3_per_bbl', 'excess_mmscf_above_national_avg', 'share_of_national_flared_pct', 'in_gas_table', 'in_oil_table', 'gas_source_name', 'gas_source_page', 'oil_source_name', 'oil_source_page'];
+    const cols = [
+      ['operator', 'Company'],
+      ['operator_key', 'Operator key'],
+      ['contract_type', 'Contract type'],
+      ['oil_plus_condensate_bbl', 'Oil + condensate (bbl)'],
+      ['gas_produced_mmscf', 'Gas produced (MMscf)'],
+      ['gas_utilised_mmscf', 'Gas utilised (MMscf)'],
+      ['flared_mmscf', 'Gas flared (MMscf)'],
+      ['pct_of_own_gas_flared', 'Flared % of own gas'],
+      ['flare_intensity_m3_per_bbl', 'Flare intensity (m3/bbl)'],
+      ['excess_mmscf_above_national_avg', 'Excess above national avg (MMscf)'],
+      ['share_of_national_flared_pct', 'Share of national flaring (%)'],
+      ['in_gas_table', 'In gas table'],
+      ['in_oil_table', 'In oil table'],
+      ['gas_source_name', 'Gas source'],
+      ['gas_source_page', 'Gas source page'],
+      ['oil_source_name', 'Oil source'],
+      ['oil_source_page', 'Oil source page']
+    ];
     const csvCell = (v) => {
       if (v === null || v === undefined) return '';
       const s = String(v);
       return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
     };
-    const lines = [cols.join(',')].concat((d.operator_gap_2025 || []).map((r) => cols.map((c) => csvCell(r[c])).join(',')));
+    const csvValue = (r, key) => (key === 'in_gas_table' || key === 'in_oil_table') ? (r[key] ? 'Yes' : 'No') : r[key];
+    const lines = [cols.map((c) => csvCell(c[1])).join(',')].concat((d.operator_gap_2025 || []).map((r) => cols.map((c) => csvCell(csvValue(r, c[0]))).join(',')));
     const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -666,6 +685,8 @@
       event.preventDefault();
       downloadCsv();
     });
+    const report = $('#download-report');
+    if (report) report.addEventListener('click', () => toast('Report downloading'));
   }
 
   let resizeTimer;

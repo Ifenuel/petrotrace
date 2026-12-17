@@ -154,6 +154,8 @@ def main():
     }
     (DASH / "data.json").write_text(json.dumps(dashboard, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print("wrote dashboard/data.json", (DASH / "data.json").stat().st_size)
+    from .report import build_report
+    build_report(dashboard)
 
 if __name__ == "__main__":
     main()

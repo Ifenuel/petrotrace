@@ -28,14 +28,14 @@ These numbers come from the 17 December 2026 build. Every figure has a source ro
 - Four findings a company can act on.
 - Operator ranking with five measures: gas flared, share of national flaring, flare intensity, flared percentage of own gas, and excess above the national average. Filter by top 15, all flaring gas companies, matched gas and oil companies, oil producers or zero-flaring gas companies.
 - Ranking rows are direct links. Selecting a company opens its 2025 profile with eight figures, the gap calculation and the source tables. A company selector also lets you jump straight to any of the 76 records.
-- Full 76-record operator register with search, filter, six sort options and pagination. Selecting a company in the register updates the same profile. The operator table can be downloaded as a CSV file.
+- Full 76-record operator register with search, filter, six sort options and pagination. Selecting a company in the register updates the same profile. The operator table can be downloaded as a clean CSV file, and the full analysis can be downloaded as a branded PDF report.
 - Interactive monthly charts for 2025 gas production, flaring and flared share, plus the latest state-level tracker trend. Charts respond to pointer, touch and keyboard and show a readout for each month.
 - Method notes and a source list with the SHA-256 hash and file size of each of the 11 source files.
-- The page is a flat analyst view. It shows no raw JSON link. It loads the generated data file behind the scenes, and the operator table is available as a CSV download.
+- The page is a flat analyst view. It shows no raw JSON link. It loads the generated data file behind the scenes. The register has a PDF report download and a CSV data download.
 
 ## Data engineering
 
-I download the raw files, build reproducible seed tables from the published PDFs and data files, load a DuckDB warehouse with dbt, test exact totals, and export the result to `dashboard/data.json`.
+I download the raw files, build reproducible seed tables from the published PDFs and data files, load a DuckDB warehouse with dbt, test exact totals, and export the result to `dashboard/data.json` and the branded PDF report `dashboard/petrotrace-operator-gap-2025.pdf`.
 
 The 2025 operator gap build covers 76 unique operator keys: 67 in the gas table, 64 in the oil table and 55 matched across both. Twelve gas reporters have no 2025 oil figure in NUPRC Table 12. Nine oil producers have no 2025 gas row in Table 19. Those fields stay blank.
 
@@ -51,7 +51,7 @@ The 67 rounded gas rows add to 216,256 MMscf against a published Table 19 total 
 
 ```text
 api/                  FastAPI JSON service
-dashboard/            Static dashboard, script, styles and generated data.json
+dashboard/            Static dashboard, script, styles, logo, data.json and the generated PDF report
 data/processed/       Exported marts as CSV
 data/source_manifest.json
 dbt/models/staging/   Source cleanup views
@@ -78,7 +78,7 @@ PYTHONPATH=src python3 -m petrotrace.pipeline --download
 # 2. Build and test the DuckDB warehouse
 dbt build --profiles-dir . --project-dir .
 
-# 3. Export processed CSVs and dashboard/data.json
+# 3. Export processed CSVs, dashboard/data.json and the PDF report
 PYTHONPATH=src python3 -m petrotrace.export
 
 # 4. Run the API
@@ -116,7 +116,7 @@ On 17 December 2026:
 
 - `dbt build --profiles-dir . --project-dir .`: 57 of 57 checks passed. That includes 14 seeds, 28 models and 15 data tests. The build checks exact totals for the 2025 NUPRC gas and oil tables, unique operator keys, non-negative flaring, accepted disclosure scores and that Russia stays `HOLD`.
 - `PYTHONPATH=src:. python3 -m pytest -q`: 4 API tests passed.
-- Dashboard checks in Chromium: all five ranking measures, all five operator sets, ranking-row selection, company selector on matched, gas-only, oil-only and zero-flaring profiles, all three trend measures, pointer hover and keyboard arrows on the charts, register search, filter, six sorts, pagination across 8 pages, table-row selection, CSV download, mobile menu and mobile selection. The CSV had 77 lines (header plus 76 records). No console errors.
+- Dashboard checks in Chromium: all five ranking measures, all five operator sets, ranking-row selection, company selector on matched, gas-only, oil-only and zero-flaring profiles, all three trend measures, pointer hover and keyboard arrows on the charts, register search, filter, six sorts, pagination across 8 pages, table-row selection, CSV download, PDF report download, mobile menu and mobile selection. The CSV had 77 lines (header plus 76 records) and readable column names. The PDF report downloaded on desktop and mobile. It has 7 pages, the PetroTrace logo, findings, method, top 15, all 76 records and sources. No console errors.
 - Width checks at 360, 390, 768, 1024 and 1440 px: no page overflow and no table overflow. No console errors.
 - axe-core WCAG 2.0 and 2.1 A/AA scan at 390 and 1440 px: 0 violations.
 
@@ -125,6 +125,7 @@ I did not deploy the API yet. I have not had an outside reviewer check the data 
 ## Limits
 
 - NEITI has not published a 2025 audit. The 2025 operator numbers are from NUPRC and are not independently audited in the same way as NEITI's 2024 report.
+- The public export covers upstream operators. Downstream refineries, depots and retailers need separate sources and are not in this build.
 - Company names differ across tables. Matching uses operator keys and manual checks. A name that did not match stays as a one-sided row instead of being forced together.
 - The state Gas Flare Tracker only lists states with a record. I do not treat missing states as zero.
 - World Bank satellite estimates use a different boundary from operator filings. I show both and do not label the difference as under-reporting without checking boundaries first.
