@@ -58,6 +58,21 @@ def nigeria_operators():
     d = load()
     return {"year": 2024, "source": "NEITI", "data": d["nigeria_operator_flares"]}
 
+@app.get("/api/nigeria/operator-gap")
+def nigeria_operator_gap():
+    d = load()
+    return {"year": 2025, "source": "NUPRC 2025 Annual Report", "count": len(d["operator_gap_2025"]), "data": d["operator_gap_2025"]}
+
+@app.get("/api/nigeria/monthly")
+def nigeria_monthly():
+    d = load()
+    return {"year": 2025, "count": len(d["monthly_2025"]), "data": d["monthly_2025"]}
+
+@app.get("/api/nigeria/rainoil")
+def nigeria_rainoil():
+    d = load()
+    return {"count": len(d["raionil_watchlist"]), "data": d["raionil_watchlist"]}
+
 @app.get("/api/nigeria/flare-latest")
 def nigeria_flare_latest():
     d = load()

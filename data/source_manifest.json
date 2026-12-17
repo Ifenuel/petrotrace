@@ -40,6 +40,16 @@
     "fetched_at": "2026-12-17"
   },
   {
+    "source_key": "nuprc_licensing_2025",
+    "publisher": "NUPRC",
+    "title": "Nigeria 2025 Licensing Round: winning and reserve bidders",
+    "url": "https://br2025.nuprc.gov.ng/media/od0oa233/winning-reserve-bidders_22july_2026__.pdf",
+    "local_file": "data/raw/nuprc_2025_licensing_round_bidders.pdf",
+    "bytes": 131621,
+    "sha256": "3129cd3d4cbf4f47278e513e8e751c06d225b83f6da653be3a2124ea45e973b9",
+    "fetched_at": "2026-12-17"
+  },
+  {
     "source_key": "neiti_2024",
     "publisher": "NEITI",
     "title": "NEITI 2024 Oil and Gas Industry Audit Report",

@@ -74,3 +74,27 @@ Each issue keeps the source name and URL. The action field says what I would ask
 - 10 staging views built.
 - 12 mart tables built.
 - 13 data tests passed, including unique keys for JODI and World Bank rows, no negative flaring values, accepted disclosure scores and a test that Russia stays `HOLD`.
+
+## 2025 Nigeria operator gap rebuild
+
+The current public view starts from company filings, not country totals.
+
+- **Gas table:** NUPRC 2025 Annual Report, Table 19 (p.30). It lists 67 gas companies with gas produced, gas used, gas flared, gas shrinkage and reported flared share. Gas flared is in MMscf.
+- **Oil table:** NUPRC 2025 Annual Report, Table 12 (p.21). It lists 64 producing companies with oil and condensate in barrels per day. Annual oil and condensate volumes are the daily rate multiplied by 365.
+- **Monthly gas:** NUPRC 2025 Annual Report, Table 20. **Monthly flare:** Table 23 (p.34). Both cover January to December 2025 for all companies.
+- **2024 benchmark:** NEITI 2024 Oil and Gas Industry Audit Report, published 15 December 2026. It reports 190.55 Bscf (5.40 bcm) flared from 2,505,533.45 MMscf of gas produced. NEITI has not published a 2025 audit.
+- **Latest tracker:** NOSDRA Gas Flare Tracker state file through May 2026. This is state-level satellite data. It does not name a company, so it stays in a separate monthly chart.
+- **Rainoil:** NUPRC 2025 Annual Report and NEITI 2024 audit contain no Rainoil upstream row. The NUPRC 2025 licensing round bidders list (p.3) records Rainoil Limited as reserve bidder 3 for PPL 2A50 and reserve bidder 4 for PPL 2A51. It stays on a watchlist and is not plotted as a zero.
+
+### Operator matching and calculations
+
+I match companies across the gas and oil tables with a stable operator key. The union has 76 keys: 67 gas rows, 64 oil rows and 55 matched keys. Twelve gas reporters have no oil row; nine oil producers have no gas row.
+
+- Flare intensity: `flared_mmscf * 28,316.8466 / oil_plus_condensate_bbl`, in cubic metres per barrel.
+- Share of national flaring: `company flared_mmscf / 216,256 * 100`. The denominator is the sum of the 67 rounded company rows. The published Table 19 total is 216,257.7 MMscf; the 1.7 MMscf difference is rounding.
+- Excess above national average: `max(0, company flared_mmscf - oil_plus_condensate_bbl * 10.39 / 28,316.8466)`.
+- National headline: 2,727,130.8 MMscf (2,727.1 Bscf) gas produced, 216,257 MMscf (216.26 Bscf) flared, 7.93% flared, 589,600,526 barrels oil plus condensate, 10.39 m³/bbl national intensity.
+
+### Current year boundary
+
+The newest NEITI audit is 2024. It was published on 15 December 2026 and covers 1 January to 31 December 2024. No NEITI 2025 audit exists. The dashboard uses NUPRC 2025 Annual Report for current company-level 2025 figures and NEITI 2024 for the audited 2024 comparison. I do not relabel 2024 NEITI data as 2025.

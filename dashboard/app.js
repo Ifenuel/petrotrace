@@ -3,496 +3,629 @@
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
-  const state = { data: null, ledger: 'all', severity: 'all' };
+  const state = {
+    data: null,
+    metric: 'flared',
+    group: 'top15',
+    selected: 'NEPL',
+    trendMetric: 'gas_produced_bscf',
+    table: { q: '', filter: 'all', sort: 'flared', page: 1, pageSize: 10 }
+  };
 
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-  const num = (value, digits = 1) => {
+  const n = (value) => {
     if (value === null || value === undefined || value === '' || Number.isNaN(Number(value))) return null;
-    return Number(value).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    return Number(value);
   };
-  const bytes = (n) => {
-    if (!n) return 'unknown size';
-    if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
-    if (n >= 1024) return (n / 1024).toFixed(0) + ' KB';
-    return n + ' B';
+  const fmt = (value, digits = 1) => {
+    const v = n(value);
+    if (v === null) return null;
+    return v.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
   };
-  const displayCountry = (name) => (name === 'United States' ? 'United States' : name);
+  const missing = '<span class="missing">Not published</span>';
+  const show = (value, digits, suffix = '') => {
+    const text = fmt(value, digits);
+    return text === null ? missing : text + (suffix ? ' ' + suffix : '');
+  };
+  const shortMonth = (month) => {
+    const parts = String(month || '').split('-');
+    const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return (names[Number(parts[1]) - 1] || parts[1] || '') + ' ' + String(parts[0] || '').slice(2);
+  };
 
   let toastTimer;
-  function showToast(message) {
+  function toast(message) {
     const el = $('#toast');
+    if (!el) return;
     el.textContent = message;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
   }
 
   /* Mobile menu */
   const menuBtn = $('#menu-btn');
   const mobileMenu = $('#mobile-menu');
   function setMenu(open) {
+    if (!menuBtn || !mobileMenu) return;
     menuBtn.setAttribute('aria-expanded', String(open));
     menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     mobileMenu.hidden = !open;
   }
-  menuBtn.addEventListener('click', (event) => {
-    event.stopPropagation();
-    setMenu(mobileMenu.hidden);
-  });
-  mobileMenu.addEventListener('click', (event) => {
-    if (event.target.closest('a')) setMenu(false);
-  });
-  document.addEventListener('click', (event) => {
-    if (!mobileMenu.hidden && !event.target.closest('.site-header')) setMenu(false);
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !mobileMenu.hidden) {
-      setMenu(false);
-      menuBtn.focus();
-    }
-  });
-  window.addEventListener('resize', () => {
-    if (window.innerWidth > 1000 && !mobileMenu.hidden) setMenu(false);
-  });
-
-  /* Copy link */
-  function fallbackCopy(text) {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    let ok = false;
-    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
-    ta.remove();
-    if (!ok) throw new Error('copy failed');
+  if (menuBtn && mobileMenu) {
+    menuBtn.addEventListener('click', (event) => { event.stopPropagation(); setMenu(mobileMenu.hidden); });
+    mobileMenu.addEventListener('click', (event) => { if (event.target.closest('a')) setMenu(false); });
+    document.addEventListener('click', (event) => { if (!mobileMenu.hidden && !event.target.closest('.site-header')) setMenu(false); });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !mobileMenu.hidden) { setMenu(false); menuBtn.focus(); } });
+    window.addEventListener('resize', () => { if (window.innerWidth > 980 && !mobileMenu.hidden) setMenu(false); });
   }
-  async function copyLink() {
-    const url = window.location.href;
-    try {
-      if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(url);
-      else fallbackCopy(url);
-      showToast('Link copied');
-    } catch (err) {
-      try {
-        fallbackCopy(url);
-        showToast('Link copied');
-      } catch (err2) {
-        showToast('Could not copy. Copy the address bar link.');
-      }
-    }
-  }
-  $$('[data-copy-link]').forEach((btn) => btn.addEventListener('click', copyLink));
 
-  function renderSummary(data) {
-    const s = data.summary;
-    $('#issue-total').textContent = s.quality_issues ?? data.quality_issues.length;
-    const assessed = $('#context-assessed');
-    const reporting = $('#context-reporting');
-    const revenue = $('#context-revenue');
-    if (assessed) assessed.textContent = num(s.iea_assessed_companies, 0) || '113';
-    if (reporting) reporting.textContent = num(s.iea_reporting_companies, 0) || '54';
-    if (revenue && s.neiti_unresolved_revenue_usd_bn) revenue.textContent = '$' + Number(s.neiti_unresolved_revenue_usd_bn).toFixed(2) + 'bn';
+  function renderSummary(d) {
+    const s = d.summary;
+    const set = (id, html) => { const el = $('#' + id); if (el) el.innerHTML = html; };
+    set('hero-nepl', fmt(s.nepl_flared_bscf, 2) + '<span>Bscf</span>');
+    set('hero-top5', fmt(s.top5_share_pct, 1) + '<span>%</span>');
+    set('hero-excess', fmt(s.excess_bscf_above_national_avg, 1) + '<span>Bscf</span>');
+    set('stat-gas', esc(s.gas_companies));
+    set('stat-oil', esc(s.oil_companies));
+    set('stat-both', esc(s.matched_operators));
+    const trackerMonth = String(s.latest_tracker_month || '').split('-');
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    set('stat-tracker', esc((monthNames[Number(trackerMonth[1]) - 1] || trackerMonth[1] || '') + ' ' + (trackerMonth[0] || '')));
+    set('f-nepl-flared', fmt(s.nepl_flared_bscf, 2) + ' Bscf');
+    set('f-nepl-share', fmt(s.nepl_share_pct, 1) + '%');
+    set('f-nepl-own', fmt(s.nepl_pct_own_gas_flared, 2) + '%');
+    set('f-nepl-intensity', fmt(s.nepl_intensity_m3_per_bbl, 1) + ' m³/bbl');
+    set('f-nat-intensity', fmt(s.national_intensity_m3_per_bbl, 1) + ' m³/bbl');
+    set('f-gas-growth', fmt(s.gas_production_growth_2024_2025_pct, 1) + '%');
+    set('f-flare-growth', fmt(s.flaring_growth_2024_2025_pct, 1) + '%');
+    set('f-pct-2024', fmt(s.pct_flared_2024, 2) + '%');
+    set('f-pct-2025', fmt(s.pct_flared, 2) + '%');
+    set('compare-gas', fmt(s.gas_produced_bscf, 1) + ' Bscf');
+    set('compare-flared', fmt(s.flared_bscf, 2) + ' Bscf');
+    set('compare-pct', fmt(s.pct_flared, 2) + '%');
+    set('compare-oil', fmt(s.oil_plus_condensate_bbl / 1e6, 1) + ' M bbl');
+    set('compare-gas-note', 'Up ' + fmt(s.gas_production_growth_2024_2025_pct, 1) + '% from 2024');
+    set('compare-flared-note', 'Up ' + fmt(s.flaring_growth_2024_2025_pct, 1) + '% from 2024');
+    set('compare-pct-note', 'Up from ' + fmt(s.pct_flared_2024, 2) + '% in 2024');
+    set('ctx-wb', fmt(s.world_bank_flare_2025_bcm, 2) + ' bcm');
+    set('ctx-neiti', fmt(s.neiti_flared_bscf_2024, 2) + ' Bscf');
+    set('ctx-excess', fmt(s.excess_bscf_above_national_avg, 1) + ' Bscf');
+    const rows = d.operator_gap_2025 || [];
+    const antan = rows.find((r) => r.operator_key === 'ANTAN');
+    const gen = rows.find((r) => r.operator_key === 'GENERAL HYDRO');
+    const sepnu = rows.find((r) => r.operator_key === 'SEPNU');
+    if (antan) { set('f-antan-pct', fmt(antan.pct_of_own_gas_flared, 2) + '%'); set('f-antan-intensity', fmt(antan.flare_intensity_m3_per_bbl, 1) + ' m³/bbl'); }
+    if (gen) set('f-gen-pct', fmt(gen.pct_of_own_gas_flared, 2) + '%');
+    if (sepnu) set('f-sepnu-flared', fmt(sepnu.flared_mmscf / 1000, 2) + ' Bscf');
     const stamp = $('#generated-stamp');
-    if (stamp && data.generated_at) stamp.textContent = 'Last build: ' + data.generated_at.slice(0, 16).replace('T', ' ') + ' UTC';
+    if (stamp && d.generated_at) stamp.textContent = 'Last build: ' + d.generated_at.slice(0, 16).replace('T', ' ') + ' UTC';
   }
 
-  /* Country ledger */
-  function renderLedger(data) {
-    const rows = data.reconciliation || [];
-    const body = $('#recon-body');
-    body.innerHTML = rows.map((r) => {
-      const jodi = num(r.jodi_oil_million_bbl, 1);
-      const wb = num(r.wb_oil_million_bbl, 1);
-      const nuprc = num(r.nuprc_oil_million_bbl, 1);
-      const flare = num(r.flare_bcm, 2);
-      const intensity = num(r.flaring_intensity_m3_per_bbl, 2);
-      const status = esc(r.reconciliation_status);
-      return `<tr data-status="${status}">
-        <td data-label="Country / year"><strong>${esc(displayCountry(r.country))}</strong><span>${esc(r.year)}</span></td>
-        <td data-label="JODI crude"><span class="cell-value">${jodi ? jodi + ' M bbl' : '<span class="missing">Not published</span>'}</span></td>
-        <td data-label="World Bank oil"><span class="cell-value">${wb ? wb + ' M bbl' : '<span class="missing">Not published</span>'}</span></td>
-        <td data-label="NUPRC oil"><span class="cell-value">${nuprc ? nuprc + ' M bbl' : '<span class="missing">Not published</span>'}</span></td>
-        <td data-label="Flaring"><span class="cell-value">${flare ? flare + ' bcm' : '<span class="missing">Not published</span>'}</span></td>
-        <td data-label="Intensity"><span class="cell-value">${intensity ? intensity + ' m³/bbl' : '<span class="missing">Not published</span>'}</span></td>
-        <td data-label="Status"><span class="status-badge status-${status}">${status}</span><span class="why">${esc(r.status_reason)}</span></td>
-      </tr>`;
-    }).join('');
-    applyLedgerFilter(state.ledger);
-  }
-  function applyLedgerFilter(which) {
-    state.ledger = which;
-    const rows = $$('#recon-body tr');
-    let shown = 0;
-    rows.forEach((tr) => {
-      const show = which === 'all' || tr.dataset.status === which;
-      tr.hidden = !show;
-      if (show) shown += 1;
-    });
-    const count = $('#ledger-count');
-    if (count) count.textContent = `Showing ${shown} of ${rows.length} country-years`;
-  }
-  $$('#ledger-filters .chip').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      $$('#ledger-filters .chip').forEach((c) => {
-        const on = c === chip;
-        c.classList.toggle('is-active', on);
-        c.setAttribute('aria-pressed', String(on));
-      });
-      applyLedgerFilter(chip.dataset.filter || 'all');
-    });
-  });
-
-  /* Charts */
-  function renderCharts(data) {
-    const yearRows = (data.reconciliation || []).filter((r) => r.year === 2025 && r.flaring_intensity_m3_per_bbl != null)
-      .sort((a, b) => b.flaring_intensity_m3_per_bbl - a.flaring_intensity_m3_per_bbl);
-    const maxIntensity = Math.max(...yearRows.map((r) => r.flaring_intensity_m3_per_bbl), 0.1);
-    $('#intensity-chart').innerHTML = yearRows.map((r, i) => {
-      const value = Number(r.flaring_intensity_m3_per_bbl);
-      const cls = i === 0 ? 'is-top' : (value < 1 ? 'is-low' : '');
-      const width = Math.max(2, (value / maxIntensity) * 100).toFixed(1);
-      return `<div class="intensity-row ${cls}" title="${esc(r.country)}: ${num(value, 2)} m³ per barrel">
-        <div class="intensity-name"><strong>${esc(displayCountry(r.country))}</strong><span>${esc(r.year)}</span></div>
-        <div class="intensity-track"><div class="intensity-fill" style="width:${width}%"></div></div>
-        <div class="intensity-val">${num(value, 2)}<span>m³/bbl</span></div>
-      </div>`;
-    }).join('');
-
-    renderTrend(data);
+  function renderRainoil(d) {
+    const grid = $('#raionil-grid');
+    const r = (d.raionil_watchlist || [])[0];
+    if (!grid || !r) return;
+    grid.innerHTML = `
+      <article class="watch-card">
+        <span class="mono-label">COMPANY RECORD / WATCHLIST</span>
+        <h3>${esc(r.company)}</h3>
+        <span class="status-badge">HOLD · outside upstream table</span>
+        <p><strong>${esc(r.segment)}.</strong> ${esc(r.public_profile)}</p>
+        <ul class="watch-facts">
+          <li><span>2025 gas table</span><span>${esc(r.upstream_gas_2025)}</span></li>
+          <li><span>2025 oil table</span><span>${esc(r.upstream_oil_2025)}</span></li>
+          <li><span>NEITI 2024 audit</span><span>${esc(r.neiti_2024_record)}</span></li>
+          <li><span>2025 licensing round</span><span>${esc(r.licensing_2025_status)}</span></li>
+        </ul>
+        <div class="raionil-links">
+          <a class="btn btn-ghost btn-small" href="${esc(r.source_url)}" target="_blank" rel="noopener">NUPRC bidders PDF</a>
+          <a class="btn btn-ghost btn-small" href="${esc(r.secondary_source_url)}" target="_blank" rel="noopener">Rainoil website</a>
+        </div>
+      </article>
+      <article class="watch-card">
+        <span class="mono-label">WHY THIS RECORD MATTERS</span>
+        <h3>Rainoil is a downstream company. The current upstream tables do not list it.</h3>
+        <p>A zero in this chart would say Rainoil reported no flaring. The truthful status is <strong>outside the upstream reporting table</strong>. Rainoil sells and stores petrol, diesel, kerosene and LPG, and it runs retail outlets and depots. Those activities are not the same as upstream oil and gas production.</p>
+        <p>The 2025 licensing round is the bridge to watch. Rainoil was reserve bidder for <strong>PPL 2A50 (rank 3)</strong> and <strong>PPL 2A51 (rank 4)</strong>. A reserve bidder did not win the block. If Rainoil later operates a producing upstream asset, its gas and oil filings will enter the NUPRC tables and it will move into the operator gap chart.</p>
+        <p class="source-line">Sources: NUPRC 2025 licensing round bidders (p.3); NUPRC 2025 Annual Report; Rainoil Limited company website.</p>
+      </article>`;
   }
 
-  function renderTrend(data) {
-    const all = data.nigeria_flare_monthly || [];
-    const monthly = all.filter((r) => Number(r.year) >= 2024);
-    const svg = $('#trend-svg');
-    const readout = $('#trend-readout');
-    const foot = $('#trend-foot');
-    if (!monthly.length) {
-      foot.textContent = 'No monthly flare records were found.';
-      return;
+  function renderSources(d) {
+    const list = $('#source-list');
+    if (!list) return;
+    list.innerHTML = (d.sources || []).map((s) => `
+      <article class="source-card">
+        <span class="mono-label">${esc(s.publisher)}</span>
+        <h3>${esc(s.title)}</h3>
+        <a href="${esc(s.url)}" target="_blank" rel="noopener">Open source file</a>
+        <span class="mono-label">SHA-256 ${esc(String(s.sha256 || '').slice(0, 16))}… · ${Math.round((s.bytes || 0) / 1024)} KB</span>
+      </article>`).join('');
+  }
+
+  /* 2025 monthly trend */
+  function niceMax(value) {
+    if (!value || value <= 0) return 1;
+    const exp = Math.pow(10, Math.floor(Math.log10(value)));
+    const frac = value / exp;
+    const nice = frac <= 1 ? 1 : frac <= 2 ? 2 : frac <= 5 ? 5 : 10;
+    return nice * exp * 1.1;
+  }
+
+  function lineChart(svg, rows, opts) {
+    const W = 720, H = 320;
+    const pad = { l: 50, r: 18, t: 18, b: 40 };
+    if (!rows.length) { svg.innerHTML = ''; return []; }
+    const vals = rows.map((r) => n(opts.get(r)) || 0);
+    const maxValue = niceMax(Math.max(...vals, 0.1));
+    const x = (i) => pad.l + (rows.length === 1 ? 0 : (i / (rows.length - 1)) * (W - pad.l - pad.r));
+    const y = (v) => H - pad.b - (v / maxValue) * (H - pad.t - pad.b);
+    const points = rows.map((r, i) => [x(i), y(n(opts.get(r)) || 0)]);
+    const line = points.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    const base = H - pad.b;
+    const area = 'M' + points[0][0].toFixed(1) + ' ' + base + ' ' + points.map((p) => 'L' + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ') + ' L' + points[points.length - 1][0].toFixed(1) + ' ' + base + ' Z';
+    let html = `<defs><linearGradient id="${opts.fillId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${opts.color}" stop-opacity=".25"/><stop offset="100%" stop-color="${opts.color}" stop-opacity="0"/></linearGradient></defs>`;
+    for (let i = 0; i <= 4; i += 1) {
+      const v = maxValue * (i / 4);
+      const yy = y(v);
+      html += `<line x1="${pad.l}" y1="${yy.toFixed(1)}" x2="${W - pad.r}" y2="${yy.toFixed(1)}" stroke="rgba(214,233,226,.1)" stroke-width="1"/>`;
+      html += `<text x="${pad.l - 8}" y="${(yy + 3).toFixed(1)}" text-anchor="end" fill="#80958f" font-family="monospace" font-size="10">${opts.tick(v)}</text>`;
     }
-    const chartEl = $('#trend-chart');
-    const W = Math.max(300, Math.min(680, Math.round(chartEl.clientWidth || 680)));
-    const compact = W < 460;
-    const H = compact ? 250 : 270;
-    const pad = compact ? { l: 36, r: 12, t: 14, b: 30 } : { l: 42, r: 16, t: 16, b: 32 };
-    const vals = monthly.map((d) => Number(d.bcm) || 0);
-    const vmax = Math.max(...vals, 0.1);
-    const niceMax = Math.ceil(vmax * 5) / 5;
-    const ticks = 4;
-    const x = (i) => pad.l + (monthly.length === 1 ? 0 : (i / (monthly.length - 1)) * (W - pad.l - pad.r));
-    const y = (v) => H - pad.b - (v / niceMax) * (H - pad.t - pad.b);
-    const points = monthly.map((d, i) => [x(i), y(Number(d.bcm) || 0)]);
-    const linePath = points.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
-    const baseY = H - pad.b;
-    const areaPath = `M${points[0][0].toFixed(1)} ${baseY.toFixed(1)} ` + points.map((p) => `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ') + ` L${points[points.length - 1][0].toFixed(1)} ${baseY.toFixed(1)} Z`;
-    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const shortMonth = (m) => {
-      const parts = String(m).split('-');
-      const mi = Number(parts[1]) - 1;
-      return (monthNames[mi] || parts[1]) + ' ' + String(parts[0]).slice(2);
-    };
-    const tickIndexes = Array.from(new Set([0, Math.floor((monthly.length - 1) / 3), Math.floor(((monthly.length - 1) * 2) / 3), monthly.length - 1]));
-    let svgHtml = `<defs><linearGradient id="trendGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffb36b" stop-opacity="0.24"/><stop offset="100%" stop-color="#ffb36b" stop-opacity="0"/></linearGradient></defs>`;
-    for (let i = 0; i <= ticks; i++) {
-      const val = niceMax * (i / ticks);
-      const yy = y(val);
-      svgHtml += `<line class="trend-grid" x1="${pad.l}" y1="${yy.toFixed(1)}" x2="${W - pad.r}" y2="${yy.toFixed(1)}"/>`;
-      svgHtml += `<text class="trend-axis" x="${pad.l - 8}" y="${(yy + 3).toFixed(1)}" text-anchor="end">${num(val, 2)}</text>`;
-    }
+    const tickCount = rows.length > 20 ? 5 : 6;
+    const tickIndexes = Array.from(new Set(Array.from({ length: tickCount }, (_, i) => Math.round((i * (rows.length - 1)) / (tickCount - 1)))));
     tickIndexes.forEach((idx) => {
-      svgHtml += `<text class="trend-axis" x="${x(idx).toFixed(1)}" y="${H - 9}" text-anchor="${idx === 0 ? 'start' : (idx === monthly.length - 1 ? 'end' : 'middle')}">${esc(shortMonth(monthly[idx].month))}</text>`;
+      html += `<text x="${x(idx).toFixed(1)}" y="${H - 14}" text-anchor="${idx === 0 ? 'start' : (idx === rows.length - 1 ? 'end' : 'middle')}" fill="#80958f" font-family="monospace" font-size="9.5">${esc(opts.xlabel(rows[idx]))}</text>`;
     });
-    svgHtml += `<path class="trend-area" d="${areaPath}"/><path class="trend-line" d="${linePath}"/>`;
-    points.forEach((p) => {
-      svgHtml += `<circle class="trend-dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="1.7"/>`;
-    });
-    svgHtml += `<line id="trend-guide" class="trend-guide" x1="0" y1="${pad.t}" x2="0" y2="${baseY}" opacity="0"/>`;
-    svgHtml += `<circle id="trend-active" class="trend-dot is-active" cx="0" cy="0" r="4.5" opacity="0"/>`;
-    svg.innerHTML = svgHtml;
+    html += `<path d="${area}" fill="url(#${opts.fillId})"/>`;
+    html += `<path d="${line}" fill="none" stroke="${opts.color}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    points.forEach((p) => { html += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.2" fill="${opts.color}"/>`; });
+    html += `<line class="line-guide" x1="0" y1="${pad.t}" x2="0" y2="${base}" stroke="rgba(237,244,239,.35)" stroke-width="1" stroke-dasharray="3 4" opacity="0"/>`;
+    html += `<circle class="line-active" cx="0" cy="0" r="4.5" fill="${opts.color}" stroke="#0a1112" stroke-width="2" opacity="0"/>`;
+    html += `<rect class="line-hit" x="${pad.l}" y="${pad.t}" width="${W - pad.l - pad.r}" height="${H - pad.t - pad.b}" fill="transparent"/>`;
+    svg.innerHTML = html;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.setAttribute('tabindex', '0');
-    svg.setAttribute('aria-describedby', 'trend-readout');
-    svg.style.touchAction = 'pan-y';
+    return points;
+  }
 
-    const guide = $('#trend-guide');
-    const activeDot = $('#trend-active');
-    let activeIndex = monthly.length - 1;
-    function setActive(index) {
-      activeIndex = Math.max(0, Math.min(monthly.length - 1, index));
-      const d = monthly[activeIndex];
-      const p = points[activeIndex];
-      guide.setAttribute('x1', p[0].toFixed(1));
-      guide.setAttribute('x2', p[0].toFixed(1));
-      guide.setAttribute('opacity', '1');
-      activeDot.setAttribute('cx', p[0].toFixed(1));
-      activeDot.setAttribute('cy', p[1].toFixed(1));
-      activeDot.setAttribute('opacity', '1');
-      readout.innerHTML = `<strong>${esc(d.month)}</strong> · ${num(d.bcm, 3)} bcm · ${esc(d.reporting_states)} reporting states`;
+  const trendCfg = {
+    gas_produced_bscf: { label: 'Gas produced', short: 'produced', unit: 'Bscf', digits: 1, color: '#ffb36b', get: (r) => r.gas_produced_bscf, tick: (v) => fmt(v, 0) },
+    flared_bscf: { label: 'Gas flared', short: 'flared', unit: 'Bscf', digits: 2, color: '#ff9c95', get: (r) => r.flared_bscf, tick: (v) => fmt(v, 0) },
+    pct_flared: { label: 'Share of gas flared', short: 'flared share', unit: '%', digits: 2, color: '#9ce6c6', get: (r) => r.pct_flared, tick: (v) => fmt(v, 1) + '%' }
+  };
+
+  function renderTrend(d) {
+    const svg = $('#trend-svg');
+    const rows = d.monthly_2025 || [];
+    const cfg = trendCfg[state.trendMetric] || trendCfg.gas_produced_bscf;
+    const readout = $('#trend-readout');
+    if (!svg || !rows.length) return;
+    const points = lineChart(svg, rows, {
+      fillId: 'trendFill', color: cfg.color, get: cfg.get, tick: cfg.tick,
+      xlabel: (r) => shortMonth(r.month)
+    });
+    const showIndex = (idx) => {
+      const i = Math.max(0, Math.min(rows.length - 1, idx));
+      const r = rows[i];
+      const guide = svg.querySelector('.line-guide');
+      const active = svg.querySelector('.line-active');
+      if (guide) { guide.setAttribute('x1', points[i][0].toFixed(1)); guide.setAttribute('x2', points[i][0].toFixed(1)); guide.setAttribute('opacity', '.85'); }
+      if (active) { active.setAttribute('cx', points[i][0].toFixed(1)); active.setAttribute('cy', points[i][1].toFixed(1)); active.setAttribute('opacity', '1'); }
+      if (readout) readout.innerHTML = `<strong>${esc(r.month_name)} 2025:</strong> ${fmt(r.gas_produced_bscf, 1)} Bscf produced · ${fmt(r.flared_bscf, 2)} Bscf flared · ${fmt(r.pct_flared, 2)}% flared`;
+    };
+    const hit = svg.querySelector('.line-hit');
+    if (hit) {
+      const fromEvent = (event) => {
+        const rect = svg.getBoundingClientRect();
+        const px = ((event.clientX - rect.left) / rect.width) * 720;
+        const ratio = (px - 50) / (720 - 50 - 18);
+        return Math.round(ratio * (rows.length - 1));
+      };
+      hit.addEventListener('pointermove', (e) => showIndex(fromEvent(e)));
+      hit.addEventListener('pointerdown', (e) => showIndex(fromEvent(e)));
     }
-    function fromPointer(event) {
-      const rect = svg.getBoundingClientRect();
-      if (!rect.width) return;
-      const vbX = ((event.clientX - rect.left) / rect.width) * W;
-      const ratio = (vbX - pad.l) / (W - pad.l - pad.r);
-      setActive(Math.round(ratio * (monthly.length - 1)));
-    }
-    svg.addEventListener('pointermove', fromPointer);
-    svg.addEventListener('pointerdown', fromPointer);
-    svg.addEventListener('click', fromPointer);
-    svg.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+    let focusIndex = rows.length - 1;
+    svg.onkeydown = (event) => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
-        setActive(activeIndex + (event.key === 'ArrowRight' ? 1 : -1));
-      } else if (event.key === 'Home') {
-        event.preventDefault(); setActive(0);
-      } else if (event.key === 'End') {
-        event.preventDefault(); setActive(monthly.length - 1);
+        focusIndex = Math.max(0, Math.min(rows.length - 1, focusIndex + (event.key === 'ArrowRight' ? 1 : -1)));
+        showIndex(focusIndex);
       }
+    };
+    showIndex(rows.length - 1);
+  }
+
+  function renderTracker(d) {
+    const svg = $('#tracker-svg');
+    const rows = (d.nigeria_flare_monthly || []).filter((r) => Number(r.year) >= 2024);
+    const readout = $('#tracker-readout');
+    const foot = $('#tracker-foot');
+    if (!svg || !rows.length) return;
+    const points = lineChart(svg, rows, {
+      fillId: 'trackerFill', color: '#8ecbff', get: (r) => r.bcm, tick: (v) => fmt(v, 2),
+      xlabel: (r) => shortMonth(r.month)
     });
-    setActive(activeIndex);
-    foot.textContent = `The file has ${all.length} monthly rows from ${all[0].month} to ${all[all.length - 1].month}. This view starts in 2024. The number of reporting states changes, so a lower month can mean fewer states in the file.`;
+    const last = rows[rows.length - 1];
+    if (foot) foot.textContent = `Latest month: ${last.month} with ${fmt(last.bcm, 3)} bcm across ${last.reporting_states} reporting states. This state-level tracker is separate from the 2025 operator table.`;
+    const showIndex = (idx) => {
+      const i = Math.max(0, Math.min(rows.length - 1, idx));
+      const r = rows[i];
+      const guide = svg.querySelector('.line-guide');
+      const active = svg.querySelector('.line-active');
+      if (guide) { guide.setAttribute('x1', points[i][0].toFixed(1)); guide.setAttribute('x2', points[i][0].toFixed(1)); guide.setAttribute('opacity', '.85'); }
+      if (active) { active.setAttribute('cx', points[i][0].toFixed(1)); active.setAttribute('cy', points[i][1].toFixed(1)); active.setAttribute('opacity', '1'); }
+      if (readout) readout.innerHTML = `<strong>${esc(shortMonth(r.month))}:</strong> ${fmt(r.bcm, 3)} bcm flared across ${r.reporting_states} states`;
+    };
+    const hit = svg.querySelector('.line-hit');
+    if (hit) {
+      const fromEvent = (event) => {
+        const rect = svg.getBoundingClientRect();
+        const px = ((event.clientX - rect.left) / rect.width) * 720;
+        const ratio = (px - 50) / (720 - 50 - 18);
+        return Math.round(ratio * (rows.length - 1));
+      };
+      hit.addEventListener('pointermove', (e) => showIndex(fromEvent(e)));
+      hit.addEventListener('pointerdown', (e) => showIndex(fromEvent(e)));
+    }
+    let focusIndex = rows.length - 1;
+    svg.onkeydown = (event) => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        focusIndex = Math.max(0, Math.min(rows.length - 1, focusIndex + (event.key === 'ArrowRight' ? 1 : -1)));
+        showIndex(focusIndex);
+      }
+    };
+    showIndex(rows.length - 1);
   }
 
-  /* Nigeria */
-  function renderNigeria(data) {
-    const ops = data.nigeria_operator_flares || [];
-    const maxShare = Math.max(...ops.map((o) => Number(o.share_of_reported_flaring_pct) || 0), 1);
-    $('#operator-bars').innerHTML = ops.map((o) => {
-      const share = Number(o.share_of_reported_flaring_pct) || 0;
-      return `<div class="bar-row">
-        <div class="bar-label"><strong>${esc(o.operator)}</strong><span>${esc(o.parent)} · ${num(o.flared_mmscf, 0)} MMscf</span></div>
-        <div class="bar-track"><div class="bar-fill" style="width:${Math.max(2, (share / maxShare) * 100).toFixed(1)}%"></div></div>
-        <div class="bar-val">${num(share, 1)}%</div>
-      </div>`;
-    }).join('');
-    const top5Share = ops.reduce((sum, o) => sum + (Number(o.share_of_reported_flaring_pct) || 0), 0);
-    const leader = ops[0];
-    const bscf = $('#neiti-bscf');
-    if (bscf) bscf.textContent = num(data.summary.neiti_reported_flaring_bscf, 2) || '190.55';
-    $('#operator-foot').textContent = `The top five account for ${num(top5Share, 1)}% of the ${num(data.summary.neiti_reported_flaring_bscf, 2)} Bscf reported by NEITI. ${leader ? leader.operator + ' leads with ' + num(leader.flared_mmscf, 0) + ' MMscf (' + num(leader.flared_bcm, 3) + ' bcm).' : ''} Percentages are shares of total reported flaring, not shares of all flaring.`;
+  const metricCfg = {
+    flared: { label: 'Gas flared', unit: 'Bscf', digits: 2, get: (r) => n(r.flared_mmscf) === null ? null : n(r.flared_mmscf) / 1000 },
+    share: { label: 'Share of national flaring', unit: '%', digits: 1, get: (r) => n(r.share_of_national_flared_pct) },
+    intensity: { label: 'Flare intensity', unit: 'm³/bbl', digits: 1, get: (r) => n(r.flare_intensity_m3_per_bbl) },
+    pct: { label: 'Flared % of own gas', unit: '%', digits: 1, get: (r) => n(r.pct_of_own_gas_flared) },
+    excess: { label: 'Excess above national average', unit: 'Bscf', digits: 1, get: (r) => n(r.excess_mmscf_above_national_avg) === null ? null : n(r.excess_mmscf_above_national_avg) / 1000 }
+  };
 
-    const states = (data.nigeria_flare_states_latest || []).slice().sort((a, b) => Number(b.bcm) - Number(a.bcm));
-    const totalBcm = states.reduce((sum, s) => sum + (Number(s.bcm) || 0), 0);
-    const maxBcm = Math.max(...states.map((s) => Number(s.bcm) || 0), 0.001);
-    const latestMonth = data.summary.latest_nigeria_flare_month || (states[0] && states[0].month) || '';
-    $('#states-title').textContent = `Reported flaring by state · ${latestMonth}`;
-    $('#latest-month').textContent = latestMonth;
-    $('#latest-states').textContent = states.length;
-    $('#latest-bcm').textContent = num(totalBcm, 3);
-    $('#state-bars').innerHTML = states.map((s) => {
-      const bcm = Number(s.bcm) || 0;
-      return `<div class="bar-row">
-        <div class="bar-label"><strong>${esc(s.state)}</strong><span>${num(s.mscf, 0)} MMscf</span></div>
-        <div class="bar-track"><div class="bar-fill" style="width:${Math.max(2, (bcm / maxBcm) * 100).toFixed(1)}%"></div></div>
-        <div class="bar-val">${num(bcm, 3)} bcm</div>
-      </div>`;
-    }).join('');
-
-    renderSpills(data);
+  function groupRows(rows, group) {
+    if (group === 'top15') return rows.filter((r) => r.in_gas_table && Number(r.rank_by_flared) <= 15);
+    if (group === 'flaring') return rows.filter((r) => r.in_gas_table && n(r.flared_mmscf) > 0);
+    if (group === 'both') return rows.filter((r) => r.in_gas_table && r.in_oil_table);
+    if (group === 'oil') return rows.filter((r) => r.in_oil_table);
+    if (group === 'zero') return rows.filter((r) => r.in_gas_table && n(r.flared_mmscf) === 0);
+    return rows;
   }
 
-  function renderSpills(data) {
-    const monthly = data.nigeria_spills_monthly || [];
-    const periods = new Map();
-    monthly.forEach((r) => {
-      const month = Number(String(r.month).slice(5, 7));
-      const half = month <= 6 ? 1 : 2;
-      const key = `${r.year}-H${half}`;
-      if (!periods.has(key)) periods.set(key, { year: Number(r.year), half, count: 0 });
-      periods.get(key).count += Number(r.spill_count) || 0;
+  function renderBars(d) {
+    const wrap = $('#operator-bars');
+    const foot = $('#bars-foot');
+    if (!wrap) return;
+    const cfg = metricCfg[state.metric] || metricCfg.flared;
+    const base = groupRows(d.operator_gap_2025 || [], state.group);
+    const sorted = base.slice().sort((a, b) => {
+      const av = cfg.get(a), bv = cfg.get(b);
+      if (av === null && bv === null) return String(a.operator).localeCompare(String(b.operator));
+      if (av === null) return 1;
+      if (bv === null) return -1;
+      return bv - av || String(a.operator).localeCompare(String(b.operator));
     });
-    const list = Array.from(periods.values()).sort((a, b) => a.year - b.year || a.half - b.half);
-    const max = Math.max(...list.map((p) => p.count), 1);
-    $('#spill-bars').innerHTML = list.map((p) => {
-      const height = Math.max(4, Math.round((p.count / max) * 135));
-      const label = `${String(p.year).slice(2)} H${p.half}`;
-      const low = p.count < max * 0.35 ? 'is-low' : '';
-      return `<div class="spill-col ${low}" title="${esc(label)}: ${p.count} spills reported">
-        <span class="spill-val">${p.count}</span>
-        <span class="spill-bar" style="height:${height}px"></span>
-        <span class="spill-label">${esc(label)}</span>
-      </div>`;
+    const shown = sorted.slice(0, 12);
+    const max = Math.max(...shown.map((r) => cfg.get(r) || 0), 0.0001);
+    wrap.innerHTML = shown.map((r, i) => {
+      const value = cfg.get(r);
+      const width = value === null ? 0 : Math.max(2, (value / max) * 100);
+      const text = value === null ? 'No data' : fmt(value, cfg.digits) + ' ' + cfg.unit;
+      const selected = r.operator_key === state.selected;
+      return `<button type="button" class="rank-row${selected ? ' is-selected' : ''}" data-key="${esc(r.operator_key)}" aria-pressed="${selected}" aria-label="${esc(r.operator_key)}: ${esc(text)}">
+        <span class="rank-num">${i + 1}</span>
+        <span class="rank-main">
+          <span class="rank-name"><strong>${esc(r.operator_key)}</strong><span>${esc(r.contract_type || (r.in_gas_table ? 'Gas' : 'Oil'))}</span></span>
+          <span class="rank-track"><span class="rank-fill" style="width:${width.toFixed(1)}%"></span></span>
+        </span>
+        <span class="rank-val">${esc(text)}</span>
+      </button>`;
     }).join('');
-    const total = monthly.reduce((sum, r) => sum + (Number(r.spill_count) || 0), 0);
-    const summary = data.summary;
-    $('#spill-foot').textContent = `${total.toLocaleString('en-US')} reported spills in the 2024 to 2026 file. ${summary.spill_missing_coordinates} records lack coordinates and ${summary.spill_missing_quantity} lack an estimated quantity. 2026 H2 includes records dated December 2026 and may be incomplete.`;
-    const chart = $('#spill-bars');
-    if (chart) chart.setAttribute('aria-label', `Half-year spill reports in Nigeria: ${list.map((p) => String(p.year).slice(2) + ' H' + p.half + ' ' + p.count).join(', ')}`);
-
-    const map = new Map();
-    (data.nigeria_operator_spills_recent || []).forEach((r) => {
-      const name = r.company || 'Unknown';
-      if (!map.has(name)) map.set(name, { company: name, qty: 0, count: 0, years: new Set() });
-      const item = map.get(name);
-      item.qty += Number(r.estimated_quantity) || 0;
-      item.count += Number(r.spill_count) || 0;
-      if (r.year) item.years.add(String(r.year));
+    wrap.querySelectorAll('.rank-row').forEach((btn) => {
+      btn.addEventListener('click', () => selectOperator(btn.dataset.key, true));
     });
-    const top = Array.from(map.values()).sort((a, b) => b.qty - a.qty).slice(0, 6);
-    $('#spill-operators').innerHTML = top.map((o) => {
-      const years = Array.from(o.years).sort().join(', ');
-      return `<div class="mini-row">
-        <div class="mini-name"><strong>${esc(o.company)}</strong><span>${esc(years)} · ${o.count} spill reports</span></div>
-        <div class="mini-qty">${num(o.qty, 0)} bbl<span>estimated</span></div>
-      </div>`;
-    }).join('');
+    if (foot) {
+      const groupLabels = { top15: 'top 15 flarers', flaring: 'flaring gas companies', both: 'matched gas and oil companies', oil: 'oil producers', zero: 'zero-flaring gas companies' };
+      foot.textContent = `Showing ${shown.length} of ${sorted.length} ${groupLabels[state.group] || 'companies'}, ranked by ${cfg.label.toLowerCase()}. Click a company row to open its record below.`;
+    }
   }
 
-  /* Company disclosures */
-  function renderCompanies(data) {
-    const list = data.company_scorecard || [];
-    $('#company-grid').innerHTML = list.map((c) => {
-      const score = Number(c.disclosure_score) || 0;
-      const max = Number(c.disclosure_max) || 3;
-      const cls = score === max ? 'is-full' : (score === 0 ? 'is-zero' : '');
-      const tags = [
-        ['Flaring volume', c.reports_total_flaring],
-        ['Routine split', c.reports_routine_split],
-        ['Methane', c.reports_methane]
-      ].map(([label, value]) => `<span class="tag ${value === 'yes' ? 'yes' : ''}">${esc(label)}: ${value === 'yes' ? 'yes' : 'no'}</span>`).join('');
-      const segments = Array.from({ length: max }, (_, i) => `<span class="score-seg ${i < score ? 'on' : ''}"></span>`).join('');
-      const source = c.source_url
-        ? `<a href="${esc(c.source_url)}" target="_blank" rel="noopener">Open source ↗</a>`
-        : `<span>No public link recorded</span>`;
-      return `<article class="company-card ${cls}">
-        <div class="company-top">
-          <div><h3>${esc(c.company)}</h3><div class="company-meta">${esc(c.country)} · ${esc(c.reporting_year)}</div></div>
-          <div class="company-score"><strong>${score} / ${max}</strong><span>disclosure</span></div>
-        </div>
-        <div class="score-meter" role="img" aria-label="${score} of ${max} disclosure fields published">${segments}</div>
-        <div class="disclosure-tags">${tags}</div>
-        <p class="company-note">${esc(c.note || 'No note recorded.')}</p>
-        <div class="company-foot"><span>${esc(c.source_name || 'Source')}${c.source_page ? ' · ' + esc(c.source_page) : ''}</span>${source}</div>
-      </article>`;
-    }).join('');
+  function operatorDetailHtml(r, d) {
+    const avg = n(r.national_avg_intensity_m3_per_bbl) || n(d.summary.national_intensity_m3_per_bbl) || 10.39;
+    const flaredB = n(r.flared_mmscf) === null ? null : n(r.flared_mmscf) / 1000;
+    const gasB = n(r.gas_produced_mmscf) === null ? null : n(r.gas_produced_mmscf) / 1000;
+    const oilM = n(r.oil_plus_condensate_bbl) === null ? null : n(r.oil_plus_condensate_bbl) / 1e6;
+    let note = '';
+    if (r.in_gas_table && r.in_oil_table && n(r.oil_plus_condensate_bbl) > 0 && n(r.flare_intensity_m3_per_bbl) !== null) {
+      const atAvg = n(r.oil_plus_condensate_bbl) * avg / 28316.8466 / 1000;
+      if (n(r.excess_mmscf_above_national_avg) > 0) {
+        note = `At ${fmt(oilM, 2)} million barrels of oil and condensate, flaring at the national average of ${fmt(avg, 1)} m³/bbl would be <strong>${fmt(atAvg, 2)} Bscf</strong>. Reported flaring is <strong>${fmt(flaredB, 2)} Bscf</strong>. The excess is <strong>${fmt(flaredB - atAvg, 2)} Bscf</strong>.`;
+      } else {
+        note = `Its flare intensity of ${fmt(r.flare_intensity_m3_per_bbl, 1)} m³/bbl is below the national average of ${fmt(avg, 1)} m³/bbl. It adds no excess above the average benchmark.`;
+      }
+    } else if (r.in_gas_table && !r.in_oil_table) {
+      note = 'No 2025 oil production appears for this company in NUPRC Table 12. I hold the intensity and excess fields open.';
+    } else if (!r.in_gas_table && r.in_oil_table) {
+      note = 'No 2025 gas row appears for this company in NUPRC Table 19. I hold flaring, intensity and share open.';
+    } else if (n(r.flared_mmscf) === 0) {
+      note = 'This company appears in the 2025 gas table with zero gas flared. It still has gas production and utilisation data.';
+    }
+    const sourceBits = [];
+    if (r.gas_source_name) sourceBits.push(`${r.gas_source_name}, ${r.gas_source_page || 'Table 19'}`);
+    if (r.oil_source_name) sourceBits.push(`${r.oil_source_name}, ${r.oil_source_page || 'Table 12'}`);
+    return `<span class="mono-label">SELECTED COMPANY / 2025</span>
+      <h3 class="detail-name">${esc(r.operator)}</h3>
+      <p class="detail-sub">${esc(r.operator_key)} · ${esc(r.contract_type || 'contract type not published')} · ${r.in_gas_table && r.in_oil_table ? 'gas and oil tables' : (r.in_gas_table ? 'gas table only' : 'oil table only')} · rank ${esc(r.rank_by_flared)} by gas flared</p>
+      <div class="detail-stats">
+        <div class="detail-stat"><span>Gas flared</span><strong>${show(flaredB, 2, 'Bscf')}</strong></div>
+        <div class="detail-stat"><span>Share of national</span><strong>${show(r.share_of_national_flared_pct, 1, '%')}</strong></div>
+        <div class="detail-stat"><span>Oil + condensate</span><strong>${show(oilM, 2, 'M bbl')}</strong></div>
+        <div class="detail-stat"><span>Gas produced</span><strong>${show(gasB, 2, 'Bscf')}</strong></div>
+        <div class="detail-stat"><span>Flare intensity</span><strong>${show(r.flare_intensity_m3_per_bbl, 1, 'm³/bbl')}</strong></div>
+        <div class="detail-stat"><span>Excess vs average</span><strong>${n(r.excess_mmscf_above_national_avg) === null ? missing : show(n(r.excess_mmscf_above_national_avg) / 1000, 2, 'Bscf')}</strong></div>
+        <div class="detail-stat"><span>Flared % of own gas</span><strong>${show(r.pct_of_own_gas_flared, 2, '%')}</strong></div>
+        <div class="detail-stat"><span>Gas utilised</span><strong>${n(r.gas_utilised_mmscf) === null ? missing : show(n(r.gas_utilised_mmscf) / 1000, 2, 'Bscf')}</strong></div>
+      </div>
+      <p class="detail-note">${note}</p>
+      <p class="source-line">Sources: ${esc(sourceBits.join('; '))}.</p>`;
   }
 
-  /* Quality issues */
-  const severityRank = (value) => ({ HIGH: 0, MEDIUM: 1, LOW: 2 }[value] ?? 3);
-  function renderIssues(data) {
-    const list = (data.quality_issues || []).slice().sort((a, b) => severityRank(a.severity) - severityRank(b.severity) || String(a.issue_id).localeCompare(String(b.issue_id)));
-    $('#issue-list').innerHTML = list.map((r) => {
-      const severity = esc(r.severity || 'LOW');
-      const source = r.source_url
-        ? `<a href="${esc(r.source_url)}" target="_blank" rel="noopener">Open source ↗</a>`
-        : '';
-      return `<article class="issue-card" id="issue-${esc(r.issue_id)}" data-severity="${severity}">
-        <div class="issue-left">
-          <span class="status-badge status-${severity === 'HIGH' ? 'HOLD' : (severity === 'MEDIUM' ? 'CHECK' : 'OK')}">${severity}</span>
-          <span class="mono-label">${esc(r.issue_type || 'ISSUE')}</span>
-          <span class="mono-label">${esc(r.entity || '')} · ${esc(r.period || '')}</span>
-        </div>
-        <div class="issue-right">
-          <p class="issue-desc">${esc(r.description || '')}</p>
-          <p class="issue-action"><strong>Next step</strong>${esc(r.action || '')}</p>
-          <div class="issue-source">${source}<span>${esc(r.source_name || '')}</span></div>
-        </div>
-      </article>`;
-    }).join('');
-    applySeverity(state.severity);
+  function renderDetail(d) {
+    const el = $('#operator-detail');
+    if (!el) return;
+    const r = (d.operator_gap_2025 || []).find((row) => row.operator_key === state.selected) || (d.operator_gap_2025 || [])[0];
+    if (!r) { el.innerHTML = ''; return; }
+    el.innerHTML = operatorDetailHtml(r, d);
   }
-  function applySeverity(which) {
-    state.severity = which;
-    const cards = $$('#issue-list .issue-card');
-    let shown = 0;
-    cards.forEach((card) => {
-      const show = which === 'all' || card.dataset.severity === which;
-      card.hidden = !show;
-      if (show) shown += 1;
+
+  function renderScatter(d) {
+    const svg = $('#gap-scatter');
+    const readout = $('#scatter-readout');
+    if (!svg) return;
+    const rows = (d.operator_gap_2025 || []).filter((r) => r.in_oil_table && n(r.oil_plus_condensate_bbl) > 0 && n(r.flared_mmscf) > 0 && n(r.flare_intensity_m3_per_bbl) !== null);
+    if (!rows.length) { svg.innerHTML = ''; return; }
+    const W = 760, H = 400;
+    const pad = { l: 58, r: 24, t: 22, b: 50 };
+    const avg = n(d.summary.national_intensity_m3_per_bbl) || 10.39;
+    const xMin = Math.log10(0.03), xMax = Math.log10(100);
+    const yMax = 320;
+    const x = (v) => pad.l + ((Math.log10(Math.max(v, 0.03)) - xMin) / (xMax - xMin)) * (W - pad.l - pad.r);
+    const y = (v) => H - pad.b - (v / yMax) * (H - pad.t - pad.b);
+    let html = '';
+    [0, 100, 200, 300].forEach((v) => {
+      const yy = y(v);
+      html += `<line x1="${pad.l}" y1="${yy.toFixed(1)}" x2="${W - pad.r}" y2="${yy.toFixed(1)}" stroke="rgba(214,233,226,.1)" stroke-width="1"/>`;
+      html += `<text x="${pad.l - 8}" y="${(yy + 3).toFixed(1)}" text-anchor="end" fill="#80958f" font-family="monospace" font-size="10">${v}</text>`;
     });
-    const count = $('#quality-count');
-    if (count) count.textContent = `Showing ${shown} of ${cards.length} issues`;
+    [0.05, 0.1, 0.5, 1, 5, 10, 50].forEach((v) => {
+      const xx = x(v);
+      html += `<line x1="${xx.toFixed(1)}" y1="${pad.t}" x2="${xx.toFixed(1)}" y2="${H - pad.b}" stroke="rgba(214,233,226,.06)" stroke-width="1"/>`;
+      html += `<text x="${xx.toFixed(1)}" y="${H - 28}" text-anchor="middle" fill="#80958f" font-family="monospace" font-size="9.5">${v}</text>`;
+    });
+    html += `<text x="${pad.l}" y="${H - 8}" fill="#80958f" font-family="monospace" font-size="9">Oil + condensate, million barrels (log scale)</text>`;
+    html += `<text x="${pad.l}" y="${pad.t - 8}" fill="#80958f" font-family="monospace" font-size="9">Flare intensity, m³ per barrel</text>`;
+    const avgY = y(avg);
+    html += `<line x1="${pad.l}" y1="${avgY.toFixed(1)}" x2="${W - pad.r}" y2="${avgY.toFixed(1)}" stroke="#9ce6c6" stroke-width="1.2" stroke-dasharray="5 5" opacity=".8"/>`;
+    html += `<text x="${W - pad.r}" y="${(avgY - 6).toFixed(1)}" text-anchor="end" fill="#9ce6c6" font-family="monospace" font-size="9">national average ${fmt(avg, 1)} m³/bbl</text>`;
+    const drawn = rows.slice().sort((a, b) => n(b.flared_mmscf) - n(a.flared_mmscf));
+    drawn.forEach((r) => {
+      const cx = x(n(r.oil_plus_condensate_bbl) / 1e6);
+      const cy = y(n(r.flare_intensity_m3_per_bbl));
+      const radius = Math.min(18, 4 + Math.sqrt(n(r.flared_mmscf) / 1000) * 2.2);
+      const excess = n(r.excess_mmscf_above_national_avg) > 0;
+      const selected = r.operator_key === state.selected;
+      html += `<g class="scatter-point${selected ? ' is-selected' : ''}" data-key="${esc(r.operator_key)}" tabindex="0" role="button" aria-label="${esc(r.operator_key)}: ${fmt(n(r.oil_plus_condensate_bbl) / 1e6, 2)} million barrels oil, ${fmt(n(r.flare_intensity_m3_per_bbl), 1)} m3 per barrel, ${fmt(n(r.flared_mmscf) / 1000, 2)} Bscf flared">
+        <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${Math.max(12, radius + 3).toFixed(1)}" fill="transparent"/>
+        <circle class="scatter-dot" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${radius.toFixed(1)}" fill="${excess ? '#ffb36b' : '#9ce6c6'}" fill-opacity=".72" stroke="rgba(10,17,18,.9)" stroke-width="1.2"/>
+      </g>`;
+    });
+    const labelKeys = new Set(['NEPL', 'SEPNU', 'RENAISSANCE', 'CHEVRON', 'ANTAN', 'OANDO']);
+    rows.filter((r) => labelKeys.has(r.operator_key)).forEach((r) => {
+      const cx = x(n(r.oil_plus_condensate_bbl) / 1e6);
+      const cy = y(n(r.flare_intensity_m3_per_bbl));
+      const radius = Math.min(18, 4 + Math.sqrt(n(r.flared_mmscf) / 1000) * 2.2);
+      const right = cx < W - 150;
+      html += `<text class="scatter-label" x="${(right ? cx + radius + 5 : cx - radius - 5).toFixed(1)}" y="${(cy + 3).toFixed(1)}" text-anchor="${right ? 'start' : 'end'}">${esc(r.operator_key)}</text>`;
+    });
+    svg.innerHTML = html;
+    svg.querySelectorAll('.scatter-point').forEach((g) => {
+      const key = g.dataset.key;
+      const r = rows.find((row) => row.operator_key === key);
+      const showPoint = () => {
+        if (!readout || !r) return;
+        readout.innerHTML = `<strong>${esc(r.operator_key)}:</strong> ${fmt(n(r.oil_plus_condensate_bbl) / 1e6, 2)} M bbl oil · ${fmt(n(r.flare_intensity_m3_per_bbl), 1)} m³/bbl · ${fmt(n(r.flared_mmscf) / 1000, 2)} Bscf flared · ${fmt(n(r.excess_mmscf_above_national_avg) / 1000, 2)} Bscf above average`;
+      };
+      g.addEventListener('mouseenter', showPoint);
+      g.addEventListener('focus', showPoint);
+      g.addEventListener('click', () => selectOperator(key, true));
+      g.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectOperator(key, true); }
+      });
+    });
   }
-  $$('#quality-filters .chip').forEach((chip) => {
+
+  function filterTableRows(rows) {
+    const q = state.table.q.trim().toLowerCase();
+    let list = rows.filter((r) => {
+      const hay = `${r.operator_key} ${r.operator} ${r.contract_type || ''}`.toLowerCase();
+      if (q && !hay.includes(q)) return false;
+      if (state.table.filter === 'gas' && !r.in_gas_table) return false;
+      if (state.table.filter === 'oil' && !r.in_oil_table) return false;
+      if (state.table.filter === 'both' && !(r.in_gas_table && r.in_oil_table)) return false;
+      if (state.table.filter === 'zero' && !(r.in_gas_table && n(r.flared_mmscf) === 0)) return false;
+      return true;
+    });
+    const getters = {
+      flared: (r) => n(r.flared_mmscf),
+      share: (r) => n(r.share_of_national_flared_pct),
+      intensity: (r) => n(r.flare_intensity_m3_per_bbl),
+      excess: (r) => n(r.excess_mmscf_above_national_avg),
+      pct: (r) => n(r.pct_of_own_gas_flared),
+      oil: (r) => n(r.oil_plus_condensate_bbl)
+    };
+    const get = getters[state.table.sort] || getters.flared;
+    list = list.slice().sort((a, b) => {
+      const av = get(a), bv = get(b);
+      if (av === null && bv === null) return String(a.operator).localeCompare(String(b.operator));
+      if (av === null) return 1;
+      if (bv === null) return -1;
+      return bv - av || String(a.operator).localeCompare(String(b.operator));
+    });
+    return list;
+  }
+
+  function renderTable(d) {
+    const tbody = $('#operator-tbody');
+    const count = $('#table-count');
+    const pageInfo = $('#page-info');
+    const prev = $('#prev-page');
+    const next = $('#next-page');
+    if (!tbody) return;
+    const all = filterTableRows(d.operator_gap_2025 || []);
+    const pageSize = state.table.pageSize;
+    const pages = Math.max(1, Math.ceil(all.length / pageSize));
+    if (state.table.page > pages) state.table.page = pages;
+    if (state.table.page < 1) state.table.page = 1;
+    const start = (state.table.page - 1) * pageSize;
+    const slice = all.slice(start, start + pageSize);
+    tbody.innerHTML = slice.map((r) => {
+      const selected = r.operator_key === state.selected;
+      const tag = r.in_gas_table && r.in_oil_table ? 'Gas + oil' : (r.in_gas_table ? 'Gas only' : 'Oil only');
+      return `<tr class="${selected ? 'is-selected' : ''}" data-key="${esc(r.operator_key)}" tabindex="0" role="button" aria-label="Select ${esc(r.operator)}">
+        <td><strong>${esc(r.operator)}</strong><span>${esc(r.operator_key)} · ${esc(tag)}</span></td>
+        <td data-label="Type">${esc(r.contract_type || '—')}</td>
+        <td data-label="Oil + cond. (M bbl)">${n(r.oil_plus_condensate_bbl) === null ? missing : fmt(n(r.oil_plus_condensate_bbl) / 1e6, 2)}</td>
+        <td data-label="Gas produced (Bscf)">${n(r.gas_produced_mmscf) === null ? missing : fmt(n(r.gas_produced_mmscf) / 1000, 2)}</td>
+        <td data-label="Flared (Bscf)">${n(r.flared_mmscf) === null ? missing : fmt(n(r.flared_mmscf) / 1000, 2)}</td>
+        <td data-label="Flared % own gas">${n(r.pct_of_own_gas_flared) === null ? missing : fmt(n(r.pct_of_own_gas_flared), 2) + '%'}</td>
+        <td data-label="Intensity (m³/bbl)">${n(r.flare_intensity_m3_per_bbl) === null ? missing : fmt(n(r.flare_intensity_m3_per_bbl), 1)}</td>
+        <td data-label="Excess vs avg (Bscf)">${n(r.excess_mmscf_above_national_avg) === null ? missing : fmt(n(r.excess_mmscf_above_national_avg) / 1000, 2)}</td>
+        <td data-label="Share of national">${n(r.share_of_national_flared_pct) === null ? missing : fmt(n(r.share_of_national_flared_pct), 2) + '%'}</td>
+      </tr>`;
+    }).join('');
+    if (count) count.textContent = all.length ? `Showing ${start + 1}–${Math.min(start + slice.length, all.length)} of ${all.length} records` : 'No records match';
+    if (pageInfo) pageInfo.textContent = `Page ${state.table.page} of ${pages}`;
+    if (prev) prev.disabled = state.table.page <= 1;
+    if (next) next.disabled = state.table.page >= pages;
+    tbody.querySelectorAll('tr').forEach((tr) => {
+      tr.addEventListener('click', () => selectOperator(tr.dataset.key, true));
+      tr.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectOperator(tr.dataset.key, true); }
+      });
+    });
+  }
+
+  function syncSelected() {
+    ['#operator-bars .rank-row', '#gap-scatter .scatter-point', '#operator-tbody tr'].forEach((selector) => {
+      $$(selector).forEach((el) => {
+        const on = el.dataset.key === state.selected;
+        el.classList.toggle('is-selected', on);
+        if (el.hasAttribute('aria-pressed')) el.setAttribute('aria-pressed', String(on));
+      });
+    });
+  }
+
+  function selectOperator(key, announce) {
+    if (!state.data) return;
+    const r = (state.data.operator_gap_2025 || []).find((row) => row.operator_key === key);
+    if (!r) return;
+    state.selected = key;
+    renderDetail(state.data);
+    syncSelected();
+    if (announce) toast(`${r.operator_key} selected`);
+  }
+
+  function renderAll(d) {
+    renderSummary(d);
+    renderRainoil(d);
+    renderSources(d);
+    renderTrend(d);
+    renderTracker(d);
+    renderBars(d);
+    renderDetail(d);
+    renderScatter(d);
+    renderTable(d);
+  }
+
+  $$('#trend-metrics .chip').forEach((chip) => {
     chip.addEventListener('click', () => {
-      $$('#quality-filters .chip').forEach((c) => {
+      state.trendMetric = chip.dataset.metric;
+      $$('#trend-metrics .chip').forEach((c) => {
         const on = c === chip;
         c.classList.toggle('is-active', on);
         c.setAttribute('aria-pressed', String(on));
       });
-      applySeverity(chip.dataset.severity || 'all');
+      if (state.data) renderTrend(state.data);
+      toast('Showing ' + (trendCfg[state.trendMetric]?.label || 'trend'));
     });
   });
-  $$('[data-jump-quality]').forEach((link) => {
-    link.addEventListener('click', (event) => {
-      event.preventDefault();
-      const allChip = $$('#quality-filters .chip').find((c) => c.dataset.severity === 'all');
-      if (allChip) allChip.click();
-      const target = document.getElementById('issue-' + link.dataset.jumpQuality);
-      if (target) {
-        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
-        showToast('Showing the quality issue');
-      }
+  $$('#metric-chips .chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      state.metric = chip.dataset.metric;
+      $$('#metric-chips .chip').forEach((c) => {
+        const on = c === chip;
+        c.classList.toggle('is-active', on);
+        c.setAttribute('aria-pressed', String(on));
+      });
+      if (state.data) renderBars(state.data);
+      toast('Ranked by ' + (metricCfg[state.metric]?.label || 'metric'));
     });
   });
-
-  /* Sources */
-  function renderSources(data) {
-    const list = data.sources || [];
-    $('#source-list').innerHTML = list.map((s) => {
-      const hash = String(s.sha256 || '');
-      return `<article class="source-card">
-        <span class="source-pub">${esc(s.publisher || 'Source')}</span>
-        <h3>${esc(s.title || 'Untitled source')}</h3>
-        <div class="source-meta" title="SHA-256: ${esc(hash)}">${bytes(s.bytes)} · sha256 ${esc(hash.slice(0, 16))}…</div>
-        <a href="${esc(s.url || '#')}" target="_blank" rel="noopener">Open source</a>
-      </article>`;
-    }).join('');
-  }
-
-  /* Tabs */
-  const tabs = $$('.tab');
-  function selectTab(tab, focus) {
-    tabs.forEach((t) => {
-      const on = t === tab;
-      t.classList.toggle('is-active', on);
-      t.setAttribute('aria-selected', String(on));
-      t.tabIndex = on ? 0 : -1;
-      const panel = document.getElementById(t.getAttribute('aria-controls'));
-      if (panel) panel.hidden = !on;
-    });
-    if (focus) tab.focus();
-  }
-  tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => selectTab(tab));
-    tab.addEventListener('keydown', (event) => {
-      let next = null;
-      if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
-      else if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
-      else if (event.key === 'Home') next = 0;
-      else if (event.key === 'End') next = tabs.length - 1;
-      if (next !== null) {
-        event.preventDefault();
-        selectTab(tabs[next], true);
-      }
-    });
+  const groupSelect = $('#operator-group');
+  if (groupSelect) groupSelect.addEventListener('change', () => {
+    state.group = groupSelect.value;
+    if (state.data) renderBars(state.data);
+    toast('Showing ' + groupSelect.options[groupSelect.selectedIndex].text);
+  });
+  const searchInput = $('#operator-search');
+  if (searchInput) searchInput.addEventListener('input', () => {
+    state.table.q = searchInput.value;
+    state.table.page = 1;
+    if (state.data) renderTable(state.data);
+  });
+  const filterSelect = $('#table-filter');
+  if (filterSelect) filterSelect.addEventListener('change', () => {
+    state.table.filter = filterSelect.value;
+    state.table.page = 1;
+    if (state.data) renderTable(state.data);
+    toast('Filter: ' + filterSelect.options[filterSelect.selectedIndex].text);
+  });
+  const sortSelect = $('#table-sort');
+  if (sortSelect) sortSelect.addEventListener('change', () => {
+    state.table.sort = sortSelect.value;
+    state.table.page = 1;
+    if (state.data) renderTable(state.data);
+    toast('Sorted by ' + sortSelect.options[sortSelect.selectedIndex].text);
+  });
+  const prevBtn = $('#prev-page');
+  if (prevBtn) prevBtn.addEventListener('click', () => {
+    if (state.table.page > 1 && state.data) { state.table.page -= 1; renderTable(state.data); toast('Page ' + state.table.page); }
+  });
+  const nextBtn = $('#next-page');
+  if (nextBtn) nextBtn.addEventListener('click', () => {
+    if (!state.data) return;
+    const total = filterTableRows(state.data.operator_gap_2025 || []).length;
+    const pages = Math.max(1, Math.ceil(total / state.table.pageSize));
+    if (state.table.page < pages) { state.table.page += 1; renderTable(state.data); toast('Page ' + state.table.page); }
   });
 
-  /* Load data */
   async function init() {
     try {
-      const response = await fetch('data.json', { cache: 'no-store' });
-      if (!response.ok) throw new Error('HTTP ' + response.status);
-      const data = await response.json();
-      state.data = data;
-      renderSummary(data);
-      renderLedger(data);
-      renderCharts(data);
-      renderNigeria(data);
-      renderCompanies(data);
-      renderIssues(data);
-      renderSources(data);
+      const res = await fetch('data.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      state.data = await res.json();
+      renderAll(state.data);
     } catch (err) {
-      const lede = $('.hero-lede');
-      if (lede) lede.textContent = 'The data file could not load. Open dashboard/data.json directly, then reload this page.';
-      showToast('Data could not load');
-      console.error(err);
+      toast('Could not load data.json. Reload the page.');
+      const bars = $('#operator-bars');
+      if (bars) bars.innerHTML = '<p class="chart-foot">The data file could not load. Check your connection and reload.</p>';
     }
   }
-  init();
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
