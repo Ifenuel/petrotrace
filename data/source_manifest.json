@@ -1,0 +1,112 @@
+[
+  {
+    "source_key": "jodi_2024",
+    "publisher": "JODI Oil",
+    "title": "JODI Oil World Database annual primary file 2024",
+    "url": "https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv",
+    "local_file": "data/raw/jodi_2024_primary.csv",
+    "bytes": 11603543,
+    "sha256": "99ffe47ceee11220b16a98c2a66987881b760f1d88f1fe9caa8e62bb9282b6ff",
+    "fetched_at": "2026-12-17"
+  },
+  {
+    "source_key": "jodi_2025",
+    "publisher": "JODI Oil",
+    "title": "JODI Oil World Database annual primary file 2025",
+    "url": "https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv",
+    "local_file": "data/raw/jodi_2025_primary.csv",
+    "bytes": 11581613,
+    "sha256": "b3dafb7d17f7333ca801f40a7d4b5b78ddd43be6f0c46133d039e2200b4d5555",
+    "fetched_at": "2026-12-17"
+  },
+  {
+    "source_key": "wb_flare",
+    "publisher": "World Bank / NOAA / Payne Institute",
+    "title": "Global Gas Flaring Tracker 2012-2025",
+    "url": "https://thedocs.worldbank.org/en/doc/b34e0c054bb3fe3695e70154c28eef3f-0400072026/related/Flare-volume-and-intensity-estimates-2012-2025.xlsx",
+    "local_file": "data/raw/wb_flare_by_economy_2012_2025.xlsx",
+    "bytes": 78034,
+    "sha256": "dae0c289b3539d29c210676d5a0eea6904b10d3e9baac81c1100717c7b3aa405",
+    "fetched_at": "2026-12-17"
+  },
+  {
+    "source_key": "nuprc_annual",
+    "publisher": "NUPRC",
+    "title": "NUPRC 2025 Annual Report",
+    "url": "https://www.nuprc.gov.ng/upload/nuprc_reports/NUPRC_2025_Annual_Report__PDF__7a90cf5925a08f35d4a1b930.pdf",
+    "local_file": "data/raw/nuprc_annual_2025.pdf",
+    "bytes": 2674448,
+    "sha256": "a0b8b0175bbc329386f90d960eb6b1fb18aef4d655715aad2efc55a82936f858",
+    "fetched_at": "2026-12-17"
+  },
+  {
+    "source_key": "neiti_2024",
+    "publisher": "NEITI",
+    "title": "NEITI 2024 Oil and Gas Industry Audit Report",
+    "url": "https://www.neiti.gov.ng/AUDIT%20REPORTS/OIL-AND-GAS/2024/NEITI%202024%20OGA%20Report%20-%2015DEC26.pdf",
+    "local_file": "data/raw/neiti_oga_2024.pdf",
+    "bytes": 5822273,
+    "sha256": "ddc257a49125c85c06013b1e3123b73dac0ae0634b2d43869cfc393eac686b2f",
+    "fetched_at": "2026-12-17"
+  },
+  {
+    "source_key": "nosdra_spills",
+    "publisher": "NOSDRA / Nigerian Oil Spill Monitor",
+    "title": "Complete Nigerian oil spill record",
+    "url": "https://oilspillmonitor.ng/api/spill-data.php?dataset=nosdra&fileNameTag=complete&format=csv",
+    "local_file": "data/raw/nosdra_spills.csv",
+    "bytes": 8875759,
+    "sha256": "341573b34f7a9a52ced5930326d9a0bf68b0feddbf849d27741589bc0943634b",
+    "fetched_at": "2026-12-17"
+  },
+  {
+    "source_key": "ng_flare_state",
+    "publisher": "NOSDRA Gas Flare Tracker / VIIRS Nightfire",
+    "title": "Nigeria gas flared by state and month",
+    "url": "https://gasflaretracker.ng/api/mscf.php?area=state",
+    "local_file": "data/raw/ng_flare_state.json",
+    "bytes": 143384,
+    "sha256": "80055a6a25a9237bb19f8c67200f296f2c0474dc5890221eb679e219cc33bbdc",
+    "fetched_at": "2026-12-17"
+  },
+  {
+    "source_key": "ng_flare_lga",
+    "publisher": "NOSDRA Gas Flare Tracker / VIIRS Nightfire",
+    "title": "Nigeria gas flared by LGA and month",
+    "url": "https://gasflaretracker.ng/api/mscf.php?area=lga",
+    "local_file": "data/raw/ng_flare_lga.json",
+    "bytes": 732867,
+    "sha256": "df9787dfca078a39bd416b0d9a03b0fe9e90f75ce29032396e832cbaa97275be",
+    "fetched_at": "2026-12-17"
+  },
+  {
+    "source_key": "petrochina_esg",
+    "publisher": "PetroChina Company Limited",
+    "title": "PetroChina 2025 ESG Report",
+    "url": "https://www.petrochina.com.cn/ptr/xhtml/images/shyhj/2025esgen.pdf",
+    "local_file": "data/raw/petrochina_esg_2025.pdf",
+    "bytes": 15371915,
+    "sha256": "42f24e8478273bbaea77517a92225f23e6ef9fd1e54af92252b62f5214bdd094",
+    "fetched_at": "2026-12-17"
+  },
+  {
+    "source_key": "conoco_metrics",
+    "publisher": "ConocoPhillips",
+    "title": "Performance metrics by year",
+    "url": "https://www.conocophillips.com/sustainability/performance-metrics/our-performance/performance-metrics-by-year/",
+    "local_file": "data/raw/conoco_metrics.html",
+    "bytes": 180596,
+    "sha256": "18f74565009831cae48a697730439511f1cbaede69c9925dad0e82fea401201f",
+    "fetched_at": "2026-12-17"
+  },
+  {
+    "source_key": "cgdev_flares",
+    "publisher": "Center for Global Development",
+    "title": "Nigeria's Super-Emitter Flares 2026",
+    "url": "https://www.cgdev.org/sites/default/files/nigerias-super-emitter-flares-updated-evaluation-trends-and-causes-natural-gas-wastage.pdf",
+    "local_file": "data/raw/cgdev_nigeria_flares_2026.pdf",
+    "bytes": 4419168,
+    "sha256": "97f41f6d56aa525d239b8adddda0cd6676a9e7d4a2829a72493523d67377c4fc",
+    "fetched_at": "2026-12-17"
+  }
+]

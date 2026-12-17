@@ -1,0 +1,97 @@
+country_code,country,period,year,month,production_kbbl,assessment_code,is_valid,source_name,source_url
+CN,China,2024-01,2024,1,136752.24,3,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+CN,China,2024-02,2024,2,120245.64,3,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+CN,China,2024-03,2024,3,134475.72,3,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+CN,China,2024-04,2024,4,127858.44,3,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+CN,China,2024-05,2024,5,132836.04,3,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+CN,China,2024-06,2024,6,131364.72,3,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+CN,China,2024-07,2024,7,131035.32,3,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+CN,China,2024-08,2024,8,130552.2,3,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+CN,China,2024-09,2024,9,124959.72,3,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+CN,China,2024-10,2024,10,130061.76,3,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+CN,China,2024-11,2024,11,126255.36,3,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+CN,China,2024-12,2024,12,131042.64,3,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+CN,China,2025-01,2025,1,134461.08,3,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+CN,China,2025-02,2025,2,122017.08,3,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+CN,China,2025-03,2025,3,139263.0,3,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+CN,China,2025-04,2025,4,129739.68,3,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+CN,China,2025-05,2025,5,135193.08,3,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+CN,China,2025-06,2025,6,133209.36,3,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+CN,China,2025-07,2025,7,132667.68,3,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+CN,China,2025-08,2025,8,133633.92,3,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+CN,China,2025-09,2025,9,130113.0,3,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+CN,China,2025-10,2025,10,131796.6,3,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+CN,China,2025-11,2025,11,129029.64,3,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+CN,China,2025-12,2025,12,130259.4,3,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+NG,Nigeria,2024-01,2024,1,44237.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+NG,Nigeria,2024-02,2024,2,38338.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+NG,Nigeria,2024-03,2024,3,38161.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+NG,Nigeria,2024-04,2024,4,38430.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+NG,Nigeria,2024-05,2024,5,39091.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+NG,Nigeria,2024-06,2024,6,38130.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+NG,Nigeria,2024-07,2024,7,41261.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+NG,Nigeria,2024-08,2024,8,42160.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+NG,Nigeria,2024-09,2024,9,40260.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+NG,Nigeria,2024-10,2024,10,41292.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+NG,Nigeria,2024-11,2024,11,44400.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+NG,Nigeria,2024-12,2024,12,46283.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+NG,Nigeria,2025-01,2025,1,47709.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+NG,Nigeria,2025-02,2025,2,41020.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+NG,Nigeria,2025-03,2025,3,43431.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+NG,Nigeria,2025-04,2025,4,44580.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+NG,Nigeria,2025-05,2025,5,45043.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+NG,Nigeria,2025-06,2025,6,45150.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+NG,Nigeria,2025-07,2025,7,46717.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+NG,Nigeria,2025-08,2025,8,44454.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+NG,Nigeria,2025-09,2025,9,41700.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+NG,Nigeria,2025-10,2025,10,43431.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+NG,Nigeria,2025-11,2025,11,43080.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+NG,Nigeria,2025-12,2025,12,44082.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+RU,Russia,2024-01,2024,1,,3,false,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+RU,Russia,2024-02,2024,2,,3,false,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+RU,Russia,2024-03,2024,3,,3,false,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+RU,Russia,2024-04,2024,4,,3,false,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+RU,Russia,2024-05,2024,5,,3,false,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+RU,Russia,2024-06,2024,6,,3,false,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+RU,Russia,2024-07,2024,7,,3,false,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+RU,Russia,2024-08,2024,8,,3,false,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+RU,Russia,2024-09,2024,9,,3,false,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+RU,Russia,2024-10,2024,10,,3,false,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+RU,Russia,2024-11,2024,11,,3,false,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+RU,Russia,2024-12,2024,12,,3,false,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+RU,Russia,2025-01,2025,1,,3,false,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+RU,Russia,2025-02,2025,2,,3,false,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+RU,Russia,2025-03,2025,3,,3,false,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+RU,Russia,2025-04,2025,4,,3,false,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+RU,Russia,2025-05,2025,5,,3,false,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+RU,Russia,2025-06,2025,6,,3,false,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+RU,Russia,2025-07,2025,7,,3,false,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+RU,Russia,2025-08,2025,8,,3,false,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+RU,Russia,2025-09,2025,9,,3,false,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+RU,Russia,2025-10,2025,10,,3,false,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+RU,Russia,2025-11,2025,11,,3,false,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+RU,Russia,2025-12,2025,12,,3,false,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+US,United States,2024-01,2024,1,389161.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+US,United States,2024-02,2024,2,379960.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+US,United States,2024-03,2024,3,408294.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+US,United States,2024-04,2024,4,397459.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+US,United States,2024-05,2024,5,409235.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+US,United States,2024-06,2024,6,397196.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+US,United States,2024-07,2024,7,409344.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+US,United States,2024-08,2024,8,414270.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+US,United States,2024-09,2024,9,395937.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+US,United States,2024-10,2024,10,417158.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+US,United States,2024-11,2024,11,399412.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+US,United States,2024-12,2024,12,416988.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv
+US,United States,2025-01,2025,1,407537.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+US,United States,2025-02,2025,2,368457.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+US,United States,2025-03,2025,3,418136.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+US,United States,2025-04,2025,4,404053.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+US,United States,2025-05,2025,5,416855.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+US,United States,2025-06,2025,6,407397.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+US,United States,2025-07,2025,7,422891.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+US,United States,2025-08,2025,8,427610.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+US,United States,2025-09,2025,9,415333.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+US,United States,2025-10,2025,10,429983.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+US,United States,2025-11,2025,11,413457.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv
+US,United States,2025-12,2025,12,423302.0,1,true,JODI Oil,https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv

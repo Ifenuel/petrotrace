@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.venv*/
+.env
+.env.*
+data/raw/
+data/petrotrace.duckdb
+dbt/target/
+target/
+logs/
+.user.yml
+.DS_Store

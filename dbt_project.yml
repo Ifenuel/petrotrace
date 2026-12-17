@@ -1,0 +1,18 @@
+name: 'petrotrace'
+version: '1.0.0'
+config-version: 2
+profile: 'petrotrace'
+model-paths: ["dbt/models"]
+seed-paths: ["dbt/seeds"]
+test-paths: ["dbt/tests"]
+target-path: "dbt/target"
+clean-targets: ["dbt/target", "dbt/dbt_packages"]
+seeds:
+  petrotrace:
+    +schema: seeds
+models:
+  petrotrace:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

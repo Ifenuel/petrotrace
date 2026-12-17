@@ -1,0 +1,9 @@
+country,year,jodi_valid_months,jodi_missing_months,jodi_oil_million_bbl,wb_oil_million_bbl,nuprc_oil_million_bbl,nuprc_total_million_bbl,jodi_vs_wb_pct,jodi_vs_nuprc_oil_pct,flare_bcm,flaring_intensity_m3_per_bbl,reconciliation_status,status_reason
+China,2024,12,0,1557.44,1549.654,,,0.5,,1.2395484552089349,0.8020787081334874,OK,Sources are within the one percent or five percent tolerance used here.
+China,2025,12,0,1581.384,1578.51,,,0.18,,1.2367690027731626,0.7835040657158746,OK,Sources are within the one percent or five percent tolerance used here.
+Nigeria,2024,12,0,492.043,544.926,479.576,556.95,-9.7,2.6,6.110239207844476,11.243685618986449,CHECK,JODI crude oil total differs from NUPRC reconciled oil total by more than 1%.
+Nigeria,2025,12,0,530.397,585.976,538.697,589.601,-9.48,-1.54,6.600806177321631,11.264631647841949,CHECK,JODI crude oil total differs from NUPRC reconciled oil total by more than 1%.
+Russia,2024,0,12,,3620.426,,,,,27.86097204956297,7.716578211230966,HOLD,JODI has no usable crude oil production months for this year.
+Russia,2025,0,12,,3605.017,,,,,30.279284617303773,8.399207638155303,HOLD,JODI has no usable crude oil production months for this year.
+United States,2024,12,0,4834.414,4834.568,,,-0.0,,5.345131585689858,1.1086360228425234,OK,Sources are within the one percent or five percent tolerance used here.
+United States,2025,12,0,4955.011,4958.837,,,-0.08,,4.946052270799185,0.9974218785906824,OK,Sources are within the one percent or five percent tolerance used here.

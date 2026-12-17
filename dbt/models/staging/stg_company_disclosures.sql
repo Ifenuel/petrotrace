@@ -1,0 +1,23 @@
+select
+    country,
+    company,
+    parent,
+    reporting_year,
+    try_cast(flaring_value as double) as flaring_value,
+    flaring_unit,
+    try_cast(flaring_bcm as double) as flaring_bcm,
+    try_cast(routine_flaring_value as double) as routine_flaring_value,
+    routine_flaring_unit,
+    try_cast(routine_flaring_bcm as double) as routine_flaring_bcm,
+    try_cast(methane_value as double) as methane_value,
+    methane_unit,
+    reports_total_flaring,
+    reports_routine_split,
+    reports_methane,
+    try_cast(disclosure_score as integer) as disclosure_score,
+    try_cast(disclosure_max as integer) as disclosure_max,
+    source_name,
+    source_url,
+    source_page,
+    note
+from {{ ref('company_disclosures') }}

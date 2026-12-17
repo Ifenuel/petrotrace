@@ -1,0 +1,8 @@
+metric,year,value,unit,source_name,source_url,source_page
+neiti_unresolved_revenue_discrepancy_usd_bn,2024,3.67,USD billion,NEITI,https://www.neiti.gov.ng/AUDIT%20REPORTS/OIL-AND-GAS/2024/NEITI%202024%20OGA%20Report%20-%2015DEC26.pdf,p.104
+neiti_crude_losses_mbbl,2024,9.95,million barrels,NEITI,https://www.neiti.gov.ng/AUDIT%20REPORTS/OIL-AND-GAS/2024/NEITI%202024%20OGA%20Report%20-%2015DEC26.pdf,p.56
+neiti_gas_flared_bscf,2024,190.55,Bscf,NEITI,https://www.neiti.gov.ng/AUDIT%20REPORTS/OIL-AND-GAS/2024/NEITI%202024%20OGA%20Report%20-%2015DEC26.pdf,p.167
+neiti_gas_production_mmscf,2024,2505533.45,MMscf,NEITI,https://www.neiti.gov.ng/AUDIT%20REPORTS/OIL-AND-GAS/2024/NEITI%202024%20OGA%20Report%20-%2015DEC26.pdf,p.167
+iea_assessed_companies,2026,113.0,companies,IEA Pledges to Progress 2026,https://www.iea.org/files/7751d74e-dcc3-4610-9f5b-f7dd156a986a/PledgestoProgress2026.pdf,Summary of results
+iea_companies_reporting_flaring,2025,54.0,companies,IEA Pledges to Progress 2026,https://www.iea.org/files/7751d74e-dcc3-4610-9f5b-f7dd156a986a/PledgestoProgress2026.pdf,p.26
+iea_company_reported_flaring_bcm,2025,25.9,bcm,IEA Pledges to Progress 2026,https://www.iea.org/files/7751d74e-dcc3-4610-9f5b-f7dd156a986a/PledgestoProgress2026.pdf,p.26

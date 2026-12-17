@@ -1,0 +1,30 @@
+version: 2
+models:
+  - name: stg_jodi_oil
+    columns:
+      - name: country_code
+        tests: [not_null]
+      - name: period
+        tests: [not_null]
+      - name: year
+        tests: [not_null]
+  - name: stg_wb_flare
+    columns:
+      - name: country
+        tests: [not_null]
+      - name: year
+        tests: [not_null]
+  - name: stg_nuprc_production
+    columns:
+      - name: oil_plus_condensate_bbl
+        tests: [not_null]
+  - name: stg_company_disclosures
+    columns:
+      - name: company
+        tests: [not_null]
+      - name: disclosure_score
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1, 2, 3]

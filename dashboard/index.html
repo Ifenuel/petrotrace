@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1112">
+  <meta name="description" content="PetroTrace compares published oil and gas records from JODI, the World Bank, NUPRC, NEITI, NOSDRA and company reports. See where the numbers agree, and where they do not.">
+  <title>PetroTrace | Oil and gas records, reconciled</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="top">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="PetroTrace home">
+        <svg class="brand-mark" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" fill="none">
+          <circle cx="17" cy="17" r="14" stroke="currentColor" stroke-width="1.5" opacity=".45"/>
+          <path d="M4 20.5c4.2-1.1 5.8-6.9 9.7-6.9 4.3 0 5.1 6.1 9.1 6.1 2.9 0 4.7-2.3 7.2-3.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="17" cy="17" r="2.4" fill="currentColor"/>
+        </svg>
+        <span class="brand-copy"><strong>PetroTrace</strong><span>source ledger</span></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="#ledger">Ledger</a>
+        <a href="#charts">Charts</a>
+        <a href="#nigeria">Nigeria</a>
+        <a href="#companies">Companies</a>
+        <a href="#quality">Quality</a>
+        <a href="#method">Method</a>
+        <a href="#sources">Sources</a>
+      </nav>
+      <div class="header-actions">
+        <button class="btn btn-quiet btn-copy" type="button" data-copy-link>Copy link</button>
+        <button class="menu-btn" type="button" id="menu-btn" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
+          <span class="menu-lines" aria-hidden="true"><i></i><i></i></span>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation" hidden>
+      <a href="#ledger">Ledger</a>
+      <a href="#charts">Charts</a>
+      <a href="#nigeria">Nigeria</a>
+      <a href="#companies">Companies</a>
+      <a href="#quality">Quality</a>
+      <a href="#method">Method</a>
+      <a href="#sources">Sources</a>
+      <button class="btn btn-outline btn-copy" type="button" data-copy-link>Copy page link</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Independent open data project · 2024 to 2026</p>
+          <h1 id="hero-title">What the flare records <em>do not agree on.</em></h1>
+          <p class="hero-lede">I put oil and gas numbers from four countries side by side. Where the published records agree, this page says so. Where they disagree, it shows the gap and the source instead of picking a winner.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#quality">See the open gaps</a>
+            <a class="btn btn-ghost" href="#method">How I checked the data</a>
+          </div>
+          <p class="hero-note">No estimates were used to fill missing months. Missing means missing.</p>
+        </div>
+        <aside class="ledger-card" aria-label="Three findings from the data">
+          <div class="ledger-top">
+            <span class="mono-label">FINDINGS / 2026-12-17</span>
+            <span class="live-chip"><span class="pulse-dot small" aria-hidden="true"></span> built from source files</span>
+          </div>
+          <div class="finding finding-hot">
+            <div class="finding-num">13.2<span>%</span></div>
+            <div class="finding-copy"><strong>Satellite estimate above the operator report</strong><span>Nigeria 2024: World Bank flaring estimate is 6.11 bcm. NEITI operator total is 5.40 bcm.</span></div>
+          </div>
+          <div class="finding">
+            <div class="finding-num">12<span>mo</span></div>
+            <div class="finding-copy"><strong>Missing from the crude oil series</strong><span>Russia 2024 and 2025: JODI has no usable monthly crude production value for either year.</span></div>
+          </div>
+          <div class="finding finding-mint">
+            <div class="finding-num">15.5<span>%</span></div>
+            <div class="finding-copy"><strong>Covered by company reports checked by the IEA</strong><span>25.9 bcm reported by 54 companies out of 167 bcm of global gas flaring in 2025.</span></div>
+          </div>
+        </aside>
+      </div>
+      <div class="wrap stat-strip" role="group" aria-label="Dataset summary">
+        <div><strong>4</strong><span>oil and gas countries</span></div>
+        <div><strong>11</strong><span>source files with hashes</span></div>
+        <div><strong>10</strong><span>published data marts</span></div>
+        <div><strong>45 / 45</strong><span>warehouse checks pass</span></div>
+        <div><strong id="issue-total">15</strong><span>open quality issues</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="ledger" aria-labelledby="ledger-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">01 / Country ledger</p>
+            <h2 id="ledger-title">Where the totals agree and where they do not.</h2>
+          </div>
+          <p class="section-intro">Crude oil is in million barrels for the year. Flaring is in billion cubic metres. Intensity is cubic metres of gas flared per barrel of oil produced. I show each source as published and keep the status honest.</p>
+        </div>
+
+        <div class="toolbar" role="group" aria-label="Filter country ledger">
+          <div class="chip-row" id="ledger-filters">
+            <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">All rows</button>
+            <button class="chip" type="button" data-filter="OK" aria-pressed="false">OK</button>
+            <button class="chip" type="button" data-filter="CHECK" aria-pressed="false">CHECK</button>
+            <button class="chip" type="button" data-filter="HOLD" aria-pressed="false">HOLD</button>
+          </div>
+          <p class="result-count" id="ledger-count" aria-live="polite">Showing 8 of 8 country-years</p>
+        </div>
+
+        <div class="table-shell" id="ledger-table-shell">
+          <table class="recon-table" id="recon-table">
+            <caption class="sr-only">Country-year reconciliation of crude oil production and gas flaring, 2024 and 2025</caption>
+            <thead>
+              <tr>
+                <th scope="col">Country / year</th>
+                <th scope="col">JODI crude</th>
+                <th scope="col">World Bank oil</th>
+                <th scope="col">NUPRC oil</th>
+                <th scope="col">Flaring</th>
+                <th scope="col">Intensity</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody id="recon-body"></tbody>
+          </table>
+        </div>
+        <div class="legend-row">
+          <span><i class="dot dot-ok"></i><strong>OK</strong> sources agree within my tolerance</span>
+          <span><i class="dot dot-check"></i><strong>CHECK</strong> sources differ and need a closer look</span>
+          <span><i class="dot dot-hold"></i><strong>HOLD</strong> a source is missing, so no total is forced</span>
+        </div>
+        <p class="micro-note">World Bank oil production includes crude and condensate. JODI crude and NUPRC crude exclude condensate. That boundary alone explains part of the Nigeria gap. Russia has no JODI value, so its row is held open.</p>
+      </div>
+    </section>
+    <section class="section section-alt" id="charts" aria-labelledby="charts-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">02 / Two views</p>
+            <h2 id="charts-title">A single number hides a lot. I drew the pattern instead.</h2>
+          </div>
+          <p class="section-intro">The left card compares flaring intensity across the four countries in 2025. The right card follows the Nigeria Gas Flare Tracker month by month through its latest published record.</p>
+        </div>
+        <div class="charts-grid">
+          <article class="chart-card" aria-labelledby="intensity-title">
+            <div class="card-head">
+              <div><span class="mono-label">FLARING INTENSITY / 2025</span><h3 id="intensity-title">Cubic metres flared per barrel produced</h3></div>
+              <span class="card-source">World Bank satellite flare estimate and oil production</span>
+            </div>
+            <div class="intensity-chart" id="intensity-chart" role="img" aria-label="Bar chart of 2025 flaring intensity: Nigeria 11.26, Russia 8.40, United States 1.00, China 0.78 cubic metres per barrel."></div>
+            <p class="chart-foot">Nigeria is the highest of the four at 11.26 m³/bbl. Russia is next at 8.40. The United States and China are near 1 m³/bbl or below. This compares flaring to oil production, so it does not measure total emissions.</p>
+          </article>
+          <article class="chart-card" aria-labelledby="trend-title">
+            <div class="card-head">
+              <div><span class="mono-label">NIGERIA FLARE TRACKER / MONTHLY</span><h3 id="trend-title">Gas flared by month, 2024 to latest</h3></div>
+              <span class="card-source">NOSDRA Gas Flare Tracker state file</span>
+            </div>
+            <div class="trend-chart" id="trend-chart">
+              <svg id="trend-svg" viewBox="0 0 680 270" role="img" aria-label="Line chart of monthly gas flared in Nigeria from 2024 to May 2026"></svg>
+            </div>
+            <div class="chart-readout" id="trend-readout" aria-live="polite">Tap or move across the line to read a month.</div>
+            <p class="chart-foot" id="trend-foot">Loading monthly records.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="nigeria" aria-labelledby="nigeria-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">03 / Nigeria deep dive</p>
+            <h2 id="nigeria-title">Three records, three different questions.</h2>
+          </div>
+          <p class="section-intro">Operator reports answer who says it flared. The state tracker answers where the tracker places it. Spill records answer what was reported after an incident. I keep them separate because they do not measure the same thing.</p>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Nigeria data views">
+          <button class="tab is-active" id="tab-operators" type="button" role="tab" aria-selected="true" aria-controls="panel-operators" tabindex="0">Operator flares</button>
+          <button class="tab" id="tab-states" type="button" role="tab" aria-selected="false" aria-controls="panel-states" tabindex="-1">State tracker</button>
+          <button class="tab" id="tab-spills" type="button" role="tab" aria-selected="false" aria-controls="panel-spills" tabindex="-1">Spill records</button>
+        </div>
+
+        <div class="tab-panel" id="panel-operators" role="tabpanel" aria-labelledby="tab-operators">
+          <div class="split-grid">
+            <div class="panel-card">
+              <div class="card-head"><div><span class="mono-label">NEITI OPERATOR REPORT / 2024</span><h3>Top five operators by reported gas flared</h3></div><span class="card-source">NEITI 2024 Oil and Gas Report, Table 39</span></div>
+              <div id="operator-bars" class="bar-list"></div>
+              <p class="chart-foot" id="operator-foot"></p>
+            </div>
+            <aside class="note-card">
+              <span class="mono-label">THE DISAGREEMENT</span>
+              <h3>Satellite sees more flaring than the operator report.</h3>
+              <p>For 2024, NEITI operators reported about <strong id="neiti-bscf">190.55</strong> Bscf of gas flared. The World Bank satellite estimate is <strong>6.11 bcm</strong>. That is a 13.2% gap.</p>
+              <p>The gap can come from operator boundaries, routine versus non-routine classification, or how each method assigns a flare to a site. I do not call it under-reporting without evidence.</p>
+              <a class="text-link" href="#quality" data-jump-quality="NG_FLARE_VARIANCE_2024">Read the quality issue</a>
+            </aside>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-states" role="tabpanel" aria-labelledby="tab-states" hidden>
+          <div class="split-grid">
+            <div class="panel-card">
+              <div class="card-head"><div><span class="mono-label">GAS FLARE TRACKER / LATEST MONTH</span><h3 id="states-title">Reported flaring by state</h3></div><span class="card-source">NOSDRA Gas Flare Tracker state file</span></div>
+              <div id="state-bars" class="bar-list compact"></div>
+            </div>
+            <aside class="note-card">
+              <span class="mono-label">COVERAGE NOTE</span>
+              <h3>Nine states appear in the latest file.</h3>
+              <p>The latest month with state records is <strong id="latest-month">2026-05</strong>. The file lists <strong id="latest-states">9</strong> states and <strong id="latest-bcm">0.632</strong> bcm.</p>
+              <p>A state with no record may have no flare, or may not be in the file. I show the reporting states and do not treat unlisted states as zero.</p>
+              <a class="text-link" href="#quality" data-jump-quality="NG_FLARE_LATEST_COVERAGE">Read the coverage issue</a>
+            </aside>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-spills" role="tabpanel" aria-labelledby="tab-spills" hidden>
+          <div class="split-grid">
+            <div class="panel-card">
+              <div class="card-head"><div><span class="mono-label">NOSDRA SPILL MONITOR / 2024 to 2026</span><h3>Spill reports by month</h3></div><span class="card-source">Nigerian Oil Spill Monitor</span></div>
+              <div class="spill-bars" id="spill-bars" role="img" aria-label="Monthly count of reported oil spills in Nigeria from 2024 to 2026"></div>
+              <p class="chart-foot" id="spill-foot"></p>
+            </div>
+            <div class="panel-card">
+              <div class="card-head"><div><span class="mono-label">TOP RECORDS / 2024 to 2026</span><h3>Operators with the largest estimated spill volume</h3></div><span class="card-source">NOSDRA spill records</span></div>
+              <div id="spill-operators" class="mini-table"></div>
+              <p class="chart-foot">Estimated quantity is not the same as recovered quantity. Many records have no quantity at all.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="companies" aria-labelledby="companies-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">04 / Company disclosures</p>
+            <h2 id="companies-title">What companies publish, and what they leave out.</h2>
+          </div>
+          <p class="section-intro">I gave each company a simple score out of three: does it publish a total flaring volume, a routine versus non-routine split, and methane data? The score measures disclosure only. It does not measure how clean a company is.</p>
+        </div>
+        <div class="company-grid" id="company-grid"></div>
+        <p class="micro-note">Sources are company ESG reports, NEITI, and the Oxford Institute for Energy Studies ET46 review. Read the note on each card before comparing companies across countries.</p>
+      </div>
+    </section>
+    <section class="section" id="quality" aria-labelledby="quality-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">05 / Open quality issues</p>
+            <h2 id="quality-title">Every gap has a source and a next step.</h2>
+          </div>
+          <p class="section-intro">These are the issues I want a reader to see before trusting a chart. Some are missing months. Some are two sources that disagree. Each card says what I found and what I would ask next.</p>
+        </div>
+        <div class="toolbar" role="group" aria-label="Filter quality issues">
+          <div class="chip-row" id="quality-filters">
+            <button class="chip is-active" type="button" data-severity="all" aria-pressed="true">All issues</button>
+            <button class="chip" type="button" data-severity="HIGH" aria-pressed="false">High</button>
+            <button class="chip" type="button" data-severity="MEDIUM" aria-pressed="false">Medium</button>
+            <button class="chip" type="button" data-severity="LOW" aria-pressed="false">Low</button>
+          </div>
+          <p class="result-count" id="quality-count" aria-live="polite">Showing 15 of 15 issues</p>
+        </div>
+        <div class="issue-list" id="issue-list"></div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="method" aria-labelledby="method-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">06 / Method</p>
+            <h2 id="method-title">How this page was built.</h2>
+          </div>
+          <p class="section-intro">I wanted a project where a reader can follow any number back to a file. The pipeline downloads the original files, hashes them, models them in a warehouse, tests the output, and publishes the result as JSON and this page.</p>
+        </div>
+        <ol class="steps">
+          <li><span class="step-num">01</span><h3>Collect the source file</h3><p>I download the published file and record its URL, size and SHA-256 hash. Nothing is typed from a screenshot.</p></li>
+          <li><span class="step-num">02</span><h3>Keep missing values visible</h3><p>The seed builder checks units and blank rows. Empty cells stay empty instead of becoming zero. Russia stays in the ledger with 12 missing months.</p></li>
+          <li><span class="step-num">03</span><h3>Model in dbt and DuckDB</h3><p>Staging views clean each source. Marts join production, flaring, spills and disclosures. Ten published tables feed the API and the page.</p></li>
+          <li><span class="step-num">04</span><h3>Test, then publish</h3><p>45 dbt checks pass, including unique keys, accepted values and a test that Russia must remain HOLD. The FastAPI app serves the same JSON the page loads.</p></li>
+        </ol>
+        <div class="rules-grid">
+          <article class="rule-card"><span class="mono-label">RULE 01</span><h3>Compare only what can be compared.</h3><p>Crude oil is compared with crude oil. Crude plus condensate is shown separately. I do not mix the two and call it a gap.</p></article>
+          <article class="rule-card"><span class="mono-label">RULE 02</span><h3>Missing is not zero.</h3><p>If a source has no value, the table says not published and the status is HOLD. No model fills the gap with an estimate.</p></article>
+          <article class="rule-card"><span class="mono-label">RULE 03</span><h3>Every issue has a next step.</h3><p>A gap is useful only if it leads to a question. Each issue names the source and what I would ask that publisher or operator.</p></article>
+        </div>
+        <div class="context-strip">
+          <div><strong id="context-assessed">113</strong><span>companies assessed by the IEA</span></div>
+          <div><strong id="context-reporting">54</strong><span>companies reporting flaring</span></div>
+          <div><strong id="context-revenue">$3.67bn</strong><span>NEITI unresolved revenue discrepancy, 2024</span></div>
+          <div><strong>167 bcm</strong><span>global gas flaring, 2025</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="sources" aria-labelledby="sources-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">07 / Sources</p>
+            <h2 id="sources-title">The files behind every number.</h2>
+          </div>
+          <p class="section-intro">These are the original source files in the build. I keep a local copy of each file with its hash so a number can be traced back to the exact download.</p>
+        </div>
+        <div class="source-list" id="source-list"></div>
+        <p class="micro-note">Some links may change or move when a publisher updates its site. The hash in each card is for the file I downloaded.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="Back to the top">
+          <svg class="brand-mark" width="30" height="30" viewBox="0 0 34 34" aria-hidden="true" fill="none"><circle cx="17" cy="17" r="14" stroke="currentColor" stroke-width="1.5" opacity=".45"/><path d="M4 20.5c4.2-1.1 5.8-6.9 9.7-6.9 4.3 0 5.1 6.1 9.1 6.1 2.9 0 4.7-2.3 7.2-3.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="currentColor"/></svg>
+          <span class="brand-copy"><strong>PetroTrace</strong><span>source ledger</span></span>
+        </a>
+        <p>An independent open data project by Awoyo Emmanuel Ifeoluwa. Built to make oil and gas records easier to check.</p>
+      </div>
+      <div class="footer-links">
+        <div><span class="mono-label">EXPLORE</span><a href="#ledger">Country ledger</a><a href="#nigeria">Nigeria</a><a href="#quality">Quality issues</a><a href="#sources">Sources</a></div>
+        <div><span class="mono-label">CODE</span><a href="https://github.com/Ifenuel/petrotrace" target="_blank" rel="noopener">github.com/Ifenuel/petrotrace</a><a href="data.json">dashboard/data.json</a><span class="footer-stamp" id="generated-stamp">Loading last build time</span></div>
+      </div>
+    </div>
+    <div class="wrap footer-bottom"><span>Data belongs to the cited publishers.</span><span>No tracking. No estimates.</span></div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <noscript><div class="noscript">This page needs JavaScript to load its data. The source data is available in dashboard/data.json.</div></noscript>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+select
+    country,
+    company,
+    parent,
+    reporting_year,
+    flaring_value,
+    flaring_unit,
+    flaring_bcm,
+    routine_flaring_value,
+    routine_flaring_unit,
+    routine_flaring_bcm,
+    methane_value,
+    methane_unit,
+    reports_total_flaring,
+    reports_routine_split,
+    reports_methane,
+    disclosure_score,
+    disclosure_max,
+    round(disclosure_score * 100.0 / disclosure_max, 0) as disclosure_score_pct,
+    source_name,
+    source_url,
+    source_page,
+    note
+from {{ ref('stg_company_disclosures') }}
+order by country, disclosure_score_pct desc, company
