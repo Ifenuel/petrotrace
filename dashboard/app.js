@@ -9,6 +9,8 @@
     group: 'top15',
     selected: 'NEPL',
     trendMetric: 'pct_flared',
+    statePeriod: 'latest',
+    compare: { a: 'NEPL', b: 'SEPNU', c: 'RENAISSANCE' },
     table: { q: '', filter: 'all', sort: 'flared', page: 1, pageSize: 10 }
   };
 
@@ -308,6 +310,50 @@
     if (foot) foot.textContent = `Latest month: ${longMonth(last.month)} with ${fmt(last.bcm, 3)} bcm across ${last.reporting_states} reporting states. This state-level tracker is separate from the 2025 operator table and does not name an operator.`;
   }
 
+  /* State flare ranking */
+  const stateCfg = {
+    latest: { label: 'Latest month', valueKey: 'latest_bcm', shareKey: 'latest_share_pct', changeKey: 'mom_pct', prevLabel: 'vs the previous month', rankKey: 'rank_latest', digits: 3 },
+    last12: { label: 'Last 12 months', valueKey: 'last12_bcm', shareKey: 'last12_share_pct', changeKey: 'yoy_pct', prevLabel: 'vs the previous 12 months', rankKey: 'rank_last12', digits: 3 }
+  };
+
+  function renderStateRanking(d) {
+    const box = $('#state-ranking-list');
+    if (!box) return;
+    const rows = (d.nigeria_flare_state_ranking || []).slice();
+    if (!rows.length) { box.innerHTML = '<p class="chart-foot">State ranking data could not be loaded.</p>'; return; }
+    const cfg = stateCfg[state.statePeriod] || stateCfg.latest;
+    rows.sort((a, b) => Number(a[cfg.rankKey] || 99) - Number(b[cfg.rankKey] || 99));
+    const max = Math.max(...rows.map((r) => n(r[cfg.valueKey]) || 0), 0.0001);
+    box.innerHTML = rows.map((r, i) => {
+      const value = n(r[cfg.valueKey]);
+      const share = n(r[cfg.shareKey]);
+      const change = n(r[cfg.changeKey]);
+      const width = value === null ? 0 : Math.max(0, Math.min(100, (value / max) * 100));
+      let changeText;
+      if (change === null) changeText = 'no earlier record';
+      else if (change === 0) changeText = 'flat ' + cfg.prevLabel;
+      else changeText = (change > 0 ? 'up ' : 'down ') + fmt(Math.abs(change), 1) + '% ' + cfg.prevLabel;
+      return `<div class="state-row${i < 3 ? ' is-top' : ''}">
+        <span class="state-pos">${String(i + 1).padStart(2, '0')}</span>
+        <span class="state-name"><span class="state-title">${esc(r.state)}</span><span class="state-meta">${share === null ? '' : fmt(share, 2) + '% of tracked flaring'} / ${esc(changeText)}</span></span>
+        <span class="state-value">${value === null ? missing : fmt(value, cfg.digits) + '<small>bcm</small>'}</span>
+        <span class="state-bar" aria-hidden="true"><span class="state-fill" style="width:${width.toFixed(1)}%"></span></span>
+      </div>`;
+    }).join('');
+    const foot = $('#state-ranking-foot');
+    if (foot) {
+      const lead = rows[0];
+      const top = rows.slice(0, 3);
+      if (state.statePeriod === 'last12') {
+        const topShare = top.reduce((sum, r) => sum + (n(r.last12_share_pct) || 0), 0);
+        foot.textContent = `June 2025 to May 2026: ${lead.state} flared the most, ${fmt(lead.last12_bcm, 3)} bcm (${fmt(lead.last12_share_pct, 2)}% of tracked flaring). ${top.map((r) => r.state).join(', ')} together account for ${fmt(topShare, 1)}%.`;
+      } else {
+        const topShare = top.reduce((sum, r) => sum + (n(r.latest_share_pct) || 0), 0);
+        foot.textContent = `${longMonth(lead.latest_month)}: ${lead.state} flared the most, ${fmt(lead.latest_bcm, 3)} bcm (${fmt(lead.latest_share_pct, 1)}% of tracked flaring across ${rows.length} reporting states). ${top.map((r) => r.state).join(', ')} account for ${fmt(topShare, 1)}%.`;
+      }
+    }
+  }
+
   /* Operator ranking and profile */
   const metricCfg = {
     flared: { value: (r) => n(r.flared_mmscf) === null ? null : n(r.flared_mmscf) / 1000, label: 'Gas flared', title: 'gas flared', unit: 'Bscf', digits: 2 },
@@ -472,6 +518,56 @@
     }
   }
 
+  /* Side-by-side comparison */
+  function populateCompare(d) {
+    const rows = (d.operator_gap_2025 || []).slice().sort((a, b) => a.operator.localeCompare(b.operator));
+    const opts = rows.map((r) => `<option value="${esc(r.operator_key)}">${esc(r.operator)} (${esc(r.operator_key)})</option>`).join('');
+    [['compare-a', state.compare.a, false], ['compare-b', state.compare.b, false], ['compare-c', state.compare.c, true]].forEach(([id, value, allowNone]) => {
+      const sel = $('#' + id);
+      if (!sel) return;
+      sel.innerHTML = (allowNone ? '<option value="">None</option>' : '') + opts;
+      sel.value = value || '';
+    });
+  }
+
+  function renderCompare(d) {
+    const rows = d.operator_gap_2025 || [];
+    const byKey = new Map(rows.map((r) => [r.operator_key, r]));
+    const picks = ['a', 'b', 'c'].map((slot) => byKey.get(state.compare[slot])).filter(Boolean);
+    const thead = $('#compare-head');
+    const tbody = $('#compare-body');
+    if (!thead || !tbody) return;
+    if (!picks.length) {
+      thead.innerHTML = '';
+      tbody.innerHTML = '<tr><td>Choose an operator to compare.</td></tr>';
+      return;
+    }
+    thead.innerHTML = '<tr><th scope="col"><span class="sr-only">Measure</span></th>' + picks.map((r) => {
+      const kind = r.in_gas_table && r.in_oil_table ? 'Gas + oil' : (r.in_gas_table ? 'Gas only' : 'Oil only');
+      return `<th scope="col">${esc(r.operator)}<span>${esc(r.operator_key)} / ${esc(kind)}</span></th>`;
+    }).join('') + '</tr>';
+    const scaled = (value, factor, digits, unit) => {
+      const v = n(value);
+      return v === null ? missing : fmt(v * factor, digits) + '<small>' + unit + '</small>';
+    };
+    const plain = (value, digits, unit) => {
+      const v = n(value);
+      return v === null ? missing : fmt(v, digits) + '<small>' + unit + '</small>';
+    };
+    const metricRows = [
+      ['Gas produced', (r) => r.in_gas_table ? scaled(r.gas_produced_mmscf, 1 / 1000, 1, 'Bscf') : missing],
+      ['Gas flared', (r) => r.in_gas_table ? scaled(r.flared_mmscf, 1 / 1000, 2, 'Bscf') : missing],
+      ['Share of national flaring', (r) => r.in_gas_table ? plain(r.share_of_national_flared_pct, 2, '%') : missing],
+      ['Flared % of own gas', (r) => r.in_gas_table ? plain(r.pct_of_own_gas_flared, 2, '%') : missing],
+      ['Flare intensity', (r) => r.in_gas_table && r.in_oil_table ? plain(r.flare_intensity_m3_per_bbl, 1, 'm³/bbl') : missing],
+      ['Excess vs national average', (r) => r.in_gas_table && r.in_oil_table ? scaled(r.excess_mmscf_above_national_avg, 1 / 1000, 2, 'Bscf') : missing],
+      ['Oil + condensate', (r) => r.in_oil_table ? scaled(r.oil_plus_condensate_bbl, 1e-6, 2, 'M bbl') : missing],
+      ['Rank by gas flared', (r) => r.rank_by_flared ? '#' + esc(r.rank_by_flared) : missing],
+      ['Rank by flare intensity', (r) => r.rank_by_intensity ? '#' + esc(r.rank_by_intensity) : missing]
+    ];
+    tbody.innerHTML = metricRows.map(([label, fn]) => `<tr><th scope="row">${esc(label)}</th>${picks.map((r) => '<td>' + fn(r) + '</td>').join('')}</tr>`).join('');
+  }
+
   /* Company register */
   const cell = (value, digits, suffix = '') => {
     const text = fmt(value, digits);
@@ -587,10 +683,10 @@
     toast('Raw CSV downloading');
   }
 
-  function syncPressed(container, value) {
+  function syncPressed(container, value, attr = 'metric') {
     if (!container) return;
-    $$('button[data-metric]', container).forEach((btn) => {
-      const on = btn.dataset.metric === value;
+    $$('button[data-' + attr + ']', container).forEach((btn) => {
+      const on = btn.dataset[attr] === value;
       btn.classList.toggle('is-active', on);
       btn.setAttribute('aria-pressed', String(on));
     });
@@ -640,6 +736,33 @@
       syncPressed(trendTabs, state.trendMetric);
       renderTrend(state.data);
       toast((trendCfg[state.trendMetric] || trendCfg.pct_flared).label + ' trend shown');
+    });
+    const stateTabs = $('#state-tabs');
+    if (stateTabs) stateTabs.addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-period]');
+      if (!btn || !state.data) return;
+      state.statePeriod = btn.dataset.period;
+      syncPressed(stateTabs, state.statePeriod, 'period');
+      renderStateRanking(state.data);
+      toast((stateCfg[state.statePeriod] || stateCfg.latest).label + ' ranking shown');
+    });
+    ['a', 'b', 'c'].forEach((slot) => {
+      const sel = $('#compare-' + slot);
+      if (!sel) return;
+      sel.addEventListener('change', () => {
+        const prev = state.compare[slot];
+        const next = sel.value;
+        if (next) {
+          ['a', 'b', 'c'].forEach((other) => {
+            if (other !== slot && state.compare[other] === next) state.compare[other] = prev;
+          });
+        }
+        state.compare[slot] = next;
+        if (!state.data) return;
+        populateCompare(state.data);
+        renderCompare(state.data);
+        toast('Comparison updated');
+      });
     });
     const search = $('#operator-search');
     if (search) search.addEventListener('input', () => {
@@ -720,6 +843,10 @@
       syncPressed($('#trend-tabs'), state.trendMetric);
       renderTrend(d);
       renderTracker(d);
+      renderStateRanking(d);
+      populateCompare(d);
+      renderCompare(d);
+      syncPressed($('#state-tabs'), state.statePeriod, 'period');
       renderTable();
     })
     .catch(() => {

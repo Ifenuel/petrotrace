@@ -106,6 +106,26 @@
             <article class="profile" id="operator-detail" aria-live="polite"></article>
           </aside>
         </div>
+        <div class="compare" id="compare" aria-labelledby="compare-title">
+          <div class="compare-head">
+            <div><p class="label">Side by side <span class="sep">/</span> 2025 operator records</p><h3 id="compare-title">Compare operators.</h3></div>
+            <p class="section-intro">Pick two or three operators. The same 2025 measures from NUPRC Tables 12 and 19 line up side by side. Blank fields stay blank.</p>
+          </div>
+          <div class="compare-pickers">
+            <label class="field" for="compare-a">Operator A<select id="compare-a"></select></label>
+            <label class="field" for="compare-b">Operator B<select id="compare-b"></select></label>
+            <label class="field" for="compare-c">Operator C<select id="compare-c"></select></label>
+          </div>
+          <div class="table-shell compare-shell" tabindex="0" role="region" aria-label="Operator comparison table">
+            <table class="compare-table" id="compare-table">
+              <caption class="sr-only">Side-by-side comparison of selected operators for 2025</caption>
+              <thead id="compare-head"></thead>
+              <tbody id="compare-body"></tbody>
+            </table>
+          </div>
+          <p class="compare-hint">Swipe the table sideways to see each operator.</p>
+          <p class="micro-note">Intensity and excess need both a 2025 gas row and a 2025 oil row. A company with one row shows Not published for the missing side.</p>
+        </div>
         <div class="register" id="register" aria-labelledby="table-title">
           <div class="register-head">
             <div><p class="label">Company register <span class="sep">/</span> 2025</p><h3 id="table-title">All 76 operator records</h3></div>
@@ -167,6 +187,18 @@
           <p class="chart-readout" id="tracker-readout" aria-live="polite">Tap or move across the line to read a month.</p>
           <p class="chart-foot" id="tracker-foot">Loading tracker months.</p>
         </div>
+        <div class="trend-block" id="state-ranking">
+          <div class="trend-head">
+            <div><p class="label">State flare ranking <span class="sep">/</span> Gas Flare Tracker</p><h3>Gas flared by state.</h3></div>
+            <div class="tabs" id="state-tabs" role="group" aria-label="Choose state ranking period">
+              <button class="tab is-active" type="button" data-period="latest" aria-pressed="true">Latest month</button>
+              <button class="tab" type="button" data-period="last12" aria-pressed="false">Last 12 months</button>
+            </div>
+          </div>
+          <div class="state-list" id="state-ranking-list" aria-live="polite"></div>
+          <p class="chart-foot" id="state-ranking-foot"></p>
+          <p class="micro-note">Source: NOSDRA Gas Flare Tracker state file. This is satellite state-level data and does not name an operator. States with no record in a month are not treated as zero.</p>
+        </div>
         <div class="annual-ledger" aria-label="2024 to 2025 comparison">
           <div><span>Gas produced</span><strong id="compare-gas">2,727.1 Bscf</strong><small id="compare-gas-note">Up 8.8% from 2024</small></div>
           <div><span>Gas flared</span><strong id="compare-flared">216.26 Bscf</strong><small id="compare-flared-note">Up 13.5% from 2024</small></div>
@@ -207,10 +239,12 @@
         <div class="notes-list">
           <div class="note-row"><p class="label">Current year</p><div><h3>Why 2025, and where 2024 sits.</h3><p>The newest NEITI audit is 2024. NEITI published it on 15 Dec 2026, and it covers 1 Jan to 31 Dec 2024. There is no NEITI 2025 audit yet. The current operator-level 2025 numbers come from the NUPRC 2025 Annual Report. I use NEITI 2024 for the audited 2024 benchmark and year-on-year change.</p></div></div>
           <div class="note-row"><p class="label">Rounding note</p><div><h3>Operator rows sum to 216,256 MMscf.</h3><p>The 67 rounded operator rows add to 216,256 MMscf. The published total in Table 19 is 216,257.7 MMscf, a 1.7 MMscf rounding difference. The national headline uses the published monthly total. Operator shares use the sum of the rounded rows.</p></div></div>
-          <div class="note-row"><p class="label">2026 data</p><div><h3>The latest tracker month is May 2026.</h3><p>The Gas Flare Tracker state file has monthly flared gas through May 2026. It is a state-level tracker, so it does not name the operator. I show it as a separate monthly trend and do not mix it into the 2025 operator table.</p></div></div>
+          <div class="note-row"><p class="label">2026 data</p><div><h3>The latest tracker month is May 2026.</h3><p>The Gas Flare Tracker state file has monthly flared gas through May 2026. It is a state-level tracker, so it does not name the operator. I show it as a separate monthly trend and state ranking, and do not mix it into the 2025 operator table.</p></div></div>
           <div class="note-row"><p class="label">Boundary</p><div><h3>Only upstream operators in the published tables.</h3><p>This view covers upstream oil and gas operators that report gas flaring and oil production in the NUPRC 2025 tables. Downstream businesses such as refineries, depots and retail fuel networks sit outside this upstream reporting boundary.</p></div></div>
+          <div class="note-row"><p class="label">Public API</p><div><h3>The same dataset is open as JSON.</h3><p>Every figure on this page is available from the API at <a href="/api" target="_blank" rel="noopener">petrotrace.vercel.app/api</a>. Start at <code>/api/health</code>, then open <code>/api/nigeria/operator-gap</code> for the 76 operator records or <code>/api/nigeria/state-ranking</code> for the state ranking. The API is read-only and needs no key.</p></div></div>
         </div>
-        <div class="context-strip">
+
+                <div class="context-strip">
           <div><strong id="ctx-wb">6.60 bcm</strong><span>World Bank satellite estimate for Nigeria, 2025</span></div>
           <div><strong id="ctx-neiti">190.55 Bscf</strong><span>NEITI audited gas flared in 2024</span></div>
           <div><strong id="ctx-excess">86.7 Bscf</strong><span>flared above the national intensity average</span></div>
@@ -251,7 +285,7 @@
         <p class="footer-note">Public-record analysis of Nigerian upstream gas flaring. Built by Awoyo Emmanuel Ifeoluwa.</p>
       </div>
       <nav class="footer-nav" aria-label="Footer links">
-        <a href="#findings">Findings</a><a href="#operators">Operators</a><a href="#trend">Trend</a><a href="#method">Method</a><a href="https://github.com/Ifenuel/petrotrace" target="_blank" rel="noopener">GitHub</a>
+        <a href="#findings">Findings</a><a href="#operators">Operators</a><a href="#trend">Trend</a><a href="#method">Method</a><a href="/api" target="_blank" rel="noopener">API</a><a href="https://github.com/Ifenuel/petrotrace" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
     <div class="wrap footer-bottom"><span>Data belongs to the cited publishers.</span><span id="generated-stamp">Loading build time</span></div>
