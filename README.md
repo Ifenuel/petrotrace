@@ -35,7 +35,7 @@ These numbers come from the 17 December 2026 build. Every figure has a source ro
 
 ## Data engineering
 
-I download the raw files, build reproducible seed tables from the published PDFs and data files, load a DuckDB warehouse with dbt, test exact totals, and export the result to `dashboard/data.json` and the branded PDF report `dashboard/petrotrace-operator-gap-2025.pdf`.
+I download the raw files, build reproducible seed tables from the published PDFs and data files, load a DuckDB warehouse with dbt, test exact totals, and export the result to `dashboard/data.json`, the branded operator records PDF `dashboard/petrotrace-operator-records-2025.pdf` and the branded Excel workbook `dashboard/petrotrace-operator-records-2025.xlsx`.
 
 The 2025 operator gap build covers 76 unique operator keys: 67 in the gas table, 64 in the oil table and 55 matched across both. Twelve gas reporters have no 2025 oil figure in NUPRC Table 12. Nine oil producers have no 2025 gas row in Table 19. Those fields stay blank.
 

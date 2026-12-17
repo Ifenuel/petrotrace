@@ -584,7 +584,7 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast('Operator table downloaded');
+    toast('Raw CSV downloading');
   }
 
   function syncPressed(container, value) {
@@ -686,7 +686,9 @@
       downloadCsv();
     });
     const report = $('#download-report');
-    if (report) report.addEventListener('click', () => toast('Report downloading'));
+    if (report) report.addEventListener('click', () => toast('Operator records PDF downloading'));
+    const sheet = $('#download-sheet');
+    if (sheet) sheet.addEventListener('click', () => toast('Branded records sheet downloading'));
   }
 
   let resizeTimer;

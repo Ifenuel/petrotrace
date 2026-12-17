@@ -155,7 +155,9 @@ def main():
     (DASH / "data.json").write_text(json.dumps(dashboard, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print("wrote dashboard/data.json", (DASH / "data.json").stat().st_size)
     from .report import build_report
+    from .sheet import build_sheet_workbook
     build_report(dashboard)
+    build_sheet_workbook(dashboard)
 
 if __name__ == "__main__":
     main()
