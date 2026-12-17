@@ -17,6 +17,7 @@ EXPORTS = {
     "quality_issues": "select * from main.mart_data_quality_issues",
     "nigeria_operator_flares": "select * from main.mart_nigeria_operator_flares_2024 order by flared_mmscf desc",
     "nigeria_flare_states_latest": "select * from main.mart_nigeria_flare_state_latest",
+    "nigeria_flare_state_ranking": "select * from main.mart_nigeria_flare_state_ranking order by rank_latest",
     "nigeria_flare_monthly": "select * from main.mart_nigeria_flare_monthly order by month",
     "nigeria_spills_monthly": "select * from main.mart_nigeria_spills_recent order by month",
     "nigeria_operator_spills_recent": "select * from main.mart_nigeria_operator_spills_recent order by year desc, estimated_quantity desc",
