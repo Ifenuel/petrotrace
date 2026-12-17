@@ -29,6 +29,17 @@ I match companies across the gas and oil tables with a stable operator key. The 
 
 The newest NEITI audit is 2024. NEITI published it on 15 December 2026, and it covers 1 January to 31 December 2024. No NEITI 2025 audit exists. The dashboard uses the NUPRC 2025 Annual Report for current company-level 2025 figures and NEITI 2024 for the audited 2024 comparison. I do not relabel 2024 NEITI data as 2025.
 
+### State flare ranking
+
+The state ranking uses the NOSDRA Gas Flare Tracker state file through May 2026. The tracker is satellite state-level data and does not name an operator.
+
+- **Latest month:** state flared gas for May 2026, share of the sum of reporting states, and change from April 2026.
+- **Last 12 months:** state flared gas from June 2025 to May 2026, share of the tracked total, and change from June 2024 to May 2025.
+- **Shares:** company shares use the sum of rounded state rows. The May 2026 total across 9 reporting states is 0.633 bcm after rounding, against a 0.632 bcm national tracker figure.
+- **Missing states:** a state with no record in a month is not treated as zero.
+
+The ranking table is built by `mart_nigeria_flare_state_ranking.sql` and exported in `dashboard/data.json` as `nigeria_flare_state_ranking`. The live API serves it at `/api/nigeria/state-ranking`.
+
 ## The wider warehouse
 
 ### Scope
@@ -97,17 +108,17 @@ Each issue keeps the source name and URL. The action field says what I would ask
 
 ### Warehouse checks
 
-`dbt build` runs model tests and singular tests. In the 17 December 2026 build, all 57 checks passed:
+`dbt build` runs model tests and singular tests. In the 17 December 2026 build, all 59 checks passed:
 
 - 14 seeds loaded.
-- 28 models built across staging and marts.
-- 15 data tests passed, including unique keys for JODI and World Bank rows, no negative flaring values, accepted disclosure scores, exact totals for the 2025 NUPRC gas and oil tables and a test that Russia stays `HOLD`.
+- 29 models built across staging and marts.
+- 16 data tests passed, including unique keys for JODI and World Bank rows, no negative flaring values, accepted disclosure scores, exact totals for the 2025 NUPRC gas and oil tables, one row per state in the state ranking and a test that Russia stays `HOLD`.
 
 ## Exports
 
 `PYTHONPATH=src python3 -m petrotrace.export` writes:
 
-- `dashboard/data.json` for the dashboard and the API.
+- `dashboard/data.json` for the dashboard and the API, including the state flare ranking.
 - `data/processed/*.csv` for the marts.
 - `dashboard/petrotrace-operator-records-2025.pdf`, a 3-page operator records sheet with the PetroTrace logo, summary strip, all 76 records, and notes and sources.
 - `dashboard/petrotrace-operator-records-2025.xlsx`, a branded workbook with the logo header, a styled table with filters and a notes sheet.
