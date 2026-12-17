@@ -73,6 +73,12 @@ def nigeria_flare_latest():
     d = load()
     return {"month": d["summary"]["latest_nigeria_flare_month"], "data": d["nigeria_flare_states_latest"]}
 
+@app.get("/api/nigeria/state-ranking")
+def nigeria_state_ranking():
+    d = load()
+    rows = d.get("nigeria_flare_state_ranking", [])
+    return {"source": "NOSDRA Gas Flare Tracker state file", "latest_month": d["summary"].get("latest_nigeria_flare_month"), "count": len(rows), "data": rows}
+
 @app.get("/api/nigeria/spills")
 def nigeria_spills():
     d = load()
