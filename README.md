@@ -1,5 +1,7 @@
 # PetroTrace
 
+Live dashboard: [petrotrace.vercel.app](https://petrotrace.vercel.app)
+
 I built PetroTrace because I got tired of seeing oil and gas numbers quoted as if they describe the same thing.
 
 ## The problem I am solving
