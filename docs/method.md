@@ -51,7 +51,7 @@ The score is out of 3. It measures what is published. It does not measure emissi
 
 ## Spill records
 
-I filter the NOSDRA spill file to incident dates from 2006 to 2026, then the dashboard shows the 2024 to 2026 months. A record with no estimated quantity is counted in `missing_quantity` and does not add to the quantity total. A record with no latitude or longitude is counted in `missing_coordinates`. The half-year bars in the dashboard add monthly counts. The 2026 H2 bar includes records dated December 2026 and may be incomplete.
+I filter the NOSDRA spill file to incident dates from 2006 to 2026. The warehouse and exported data keep the 2024 to 2026 months. A record with no estimated quantity is counted in `missing_quantity` and does not add to the quantity total. A record with no latitude or longitude is counted in `missing_coordinates`. The half-year totals add monthly counts. The 2026 H2 total includes records dated December 2026 and may be incomplete.
 
 ## Data quality issues
 
@@ -68,12 +68,11 @@ Each issue keeps the source name and URL. The action field says what I would ask
 
 ## Warehouse checks
 
-`dbt build` runs model tests and singular tests. In the 17 December 2026 build, all 45 checks passed:
+`dbt build` runs model tests and singular tests. In the 17 December 2026 build, all 57 checks passed:
 
-- 10 seeds loaded.
-- 10 staging views built.
-- 12 mart tables built.
-- 13 data tests passed, including unique keys for JODI and World Bank rows, no negative flaring values, accepted disclosure scores and a test that Russia stays `HOLD`.
+- 14 seeds loaded.
+- 28 models built across staging and marts.
+- 15 data tests passed, including unique keys for JODI and World Bank rows, no negative flaring values, accepted disclosure scores, exact totals for the 2025 NUPRC gas and oil tables and a test that Russia stays `HOLD`.
 
 ## 2025 Nigeria operator gap rebuild
 
@@ -84,7 +83,6 @@ The current public view starts from company filings, not country totals.
 - **Monthly gas:** NUPRC 2025 Annual Report, Table 20. **Monthly flare:** Table 23 (p.34). Both cover January to December 2025 for all companies.
 - **2024 benchmark:** NEITI 2024 Oil and Gas Industry Audit Report, published 15 December 2026. It reports 190.55 Bscf (5.40 bcm) flared from 2,505,533.45 MMscf of gas produced. NEITI has not published a 2025 audit.
 - **Latest tracker:** NOSDRA Gas Flare Tracker state file through May 2026. This is state-level satellite data. It does not name a company, so it stays in a separate monthly chart.
-- **Rainoil:** NUPRC 2025 Annual Report and NEITI 2024 audit contain no Rainoil upstream row. The NUPRC 2025 licensing round bidders list (p.3) records Rainoil Limited as reserve bidder 3 for PPL 2A50 and reserve bidder 4 for PPL 2A51. It stays on a watchlist and is not plotted as a zero.
 
 ### Operator matching and calculations
 

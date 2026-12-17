@@ -68,11 +68,6 @@ def nigeria_monthly():
     d = load()
     return {"year": 2025, "count": len(d["monthly_2025"]), "data": d["monthly_2025"]}
 
-@app.get("/api/nigeria/rainoil")
-def nigeria_rainoil():
-    d = load()
-    return {"count": len(d["raionil_watchlist"]), "data": d["raionil_watchlist"]}
-
 @app.get("/api/nigeria/flare-latest")
 def nigeria_flare_latest():
     d = load()

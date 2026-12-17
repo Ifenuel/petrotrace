@@ -12,8 +12,6 @@ RAW = ROOT / "data" / "raw"
 SEEDS = ROOT / "dbt" / "seeds"
 
 NUPRC_ANNUAL_URL = "https://www.nuprc.gov.ng/upload/nuprc_reports/NUPRC_2025_Annual_Report__PDF__7a90cf5925a08f35d4a1b930.pdf"
-NUPRC_LICENSING_URL = "https://br2025.nuprc.gov.ng/media/od0oa233/winning-reserve-bidders_22july_2026__.pdf"
-RAINOIL_URL = "https://www.rainoil.com.ng/"
 
 GAS_COMPANIES = {
     1: ("RENAISSANCE", "Renaissance Africa Energy Company Limited"),
@@ -313,34 +311,10 @@ def build_monthly_2025() -> None:
     ], flare_rows)
 
 
-def build_watchlist() -> None:
-    rows = [{
-        "company": "Rainoil Limited",
-        "operator_key": "RAINOIL",
-        "segment": "Downstream oil and gas: retail, bulk storage, logistics and LPG",
-        "upstream_gas_2025": "Not listed in NUPRC 2025 Table 19 (67 gas companies)",
-        "upstream_oil_2025": "Not listed in NUPRC 2025 Table 12 (producing companies)",
-        "neiti_2024_record": "No Rainoil record in the NEITI 2024 audit",
-        "licensing_2025_status": "Reserve bidder for PPL 2A50 (rank 3) and PPL 2A51 (rank 4), NUPRC 2025 licensing round",
-        "public_profile": "Over 200 retail outlets; 150 million litres of storage across Oghara, Calabar and Ijegun; 8,000 MT LPG storage; 10 new LPG retail outlets in H1 2025.",
-        "source_name": "NUPRC 2025 licensing round: winning and reserve bidders",
-        "source_url": NUPRC_LICENSING_URL,
-        "secondary_source_name": "Rainoil Limited company website",
-        "secondary_source_url": RAINOIL_URL,
-        "source_page": "p.3",
-    }]
-    write_csv(SEEDS / "nigeria_company_watchlist.csv", [
-        "company", "operator_key", "segment", "upstream_gas_2025", "upstream_oil_2025",
-        "neiti_2024_record", "licensing_2025_status", "public_profile", "source_name",
-        "source_url", "secondary_source_name", "secondary_source_url", "source_page",
-    ], rows)
-
-
 def build_nigeria_2025_seeds() -> None:
     build_operator_gas()
     build_operator_oil()
     build_monthly_2025()
-    build_watchlist()
 
 
 if __name__ == "__main__":

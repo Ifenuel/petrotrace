@@ -24,7 +24,6 @@ EXPORTS = {
     "context_metrics": "select * from main.mart_context_metrics",
     "operator_gap_2025": "select * from main.mart_nigeria_operator_gap_2025 order by flared_mmscf desc nulls last, operator",
     "monthly_2025": "select * from main.mart_nigeria_monthly_flare_2025 order by month",
-    "raionil_watchlist": "select * from main.mart_nigeria_company_watchlist",
 }
 
 def rows(con, sql):
@@ -65,9 +64,12 @@ def main():
     """)[0]
     n25 = rows(con, """
         select
+          count(*) as total_operators,
           count(*) filter (where in_gas_table) as gas_companies,
           count(*) filter (where in_oil_table) as oil_companies,
           count(*) filter (where in_gas_table and in_oil_table) as matched_operators,
+          count(*) filter (where in_gas_table and not in_oil_table) as gas_only_operators,
+          count(*) filter (where in_oil_table and not in_gas_table) as oil_only_operators,
           count(*) filter (where in_gas_table and coalesce(flared_mmscf, 0) > 0) as flaring_companies,
           round(sum(gas_produced_mmscf), 1) as gas_produced_mmscf,
           round(sum(flared_mmscf), 1) as flared_mmscf,
@@ -102,9 +104,12 @@ def main():
         **summary_row,
         **spill_row,
         "operator_year": 2025,
+        "total_operators": n25["total_operators"],
         "gas_companies": n25["gas_companies"],
         "oil_companies": n25["oil_companies"],
         "matched_operators": n25["matched_operators"],
+        "gas_only_operators": n25["gas_only_operators"],
+        "oil_only_operators": n25["oil_only_operators"],
         "flaring_companies": n25["flaring_companies"],
         "gas_produced_mmscf": monthly["gas_produced_mmscf"],
         "gas_produced_bscf": round(monthly["gas_produced_mmscf"] / 1000, 1),

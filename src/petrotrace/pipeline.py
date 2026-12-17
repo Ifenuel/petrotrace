@@ -16,7 +16,6 @@ SOURCES = {
  "jodi_2025": ("https://jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv", "jodi_2025_primary.csv", "JODI Oil", "JODI Oil World Database annual primary file 2025"),
  "wb_flare": ("https://thedocs.worldbank.org/en/doc/b34e0c054bb3fe3695e70154c28eef3f-0400072026/related/Flare-volume-and-intensity-estimates-2012-2025.xlsx", "wb_flare_by_economy_2012_2025.xlsx", "World Bank / NOAA / Payne Institute", "Global Gas Flaring Tracker 2012-2025"),
  "nuprc_annual": ("https://www.nuprc.gov.ng/upload/nuprc_reports/NUPRC_2025_Annual_Report__PDF__7a90cf5925a08f35d4a1b930.pdf", "nuprc_annual_2025.pdf", "NUPRC", "NUPRC 2025 Annual Report"),
- "nuprc_licensing_2025": ("https://br2025.nuprc.gov.ng/media/od0oa233/winning-reserve-bidders_22july_2026__.pdf", "nuprc_2025_licensing_round_bidders.pdf", "NUPRC", "Nigeria 2025 Licensing Round: winning and reserve bidders"),
  "neiti_2024": ("https://www.neiti.gov.ng/AUDIT%20REPORTS/OIL-AND-GAS/2024/NEITI%202024%20OGA%20Report%20-%2015DEC26.pdf", "neiti_oga_2024.pdf", "NEITI", "NEITI 2024 Oil and Gas Industry Audit Report"),
  "nosdra_spills": ("https://oilspillmonitor.ng/api/spill-data.php?dataset=nosdra&fileNameTag=complete&format=csv", "nosdra_spills.csv", "NOSDRA / Nigerian Oil Spill Monitor", "Complete Nigerian oil spill record"),
  "ng_flare_state": ("https://gasflaretracker.ng/api/mscf.php?area=state", "ng_flare_state.json", "NOSDRA Gas Flare Tracker / VIIRS Nightfire", "Nigeria gas flared by state and month"),
