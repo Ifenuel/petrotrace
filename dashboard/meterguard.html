@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1112">
+  <meta name="description" content="PetroTrace MeterGuard is a read-only wire tap for oil and gas metering networks. It watches Modbus TCP traffic between flow computers and the control room, raises alerts on meter changes, and signs a record an auditor can verify.">
+  <title>MeterGuard | PetroTrace metering watch</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .mg-hero { padding: clamp(34px, 5vw, 64px) 0 0; }
+    .mg-tag { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--amber); border: 1px solid rgba(255,179,107,0.35); padding: 6px 10px; margin-bottom: 20px; }
+    .mg-hero h1 { max-width: 14ch; }
+    .mg-actions { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 26px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--line-2); color: var(--ink); text-decoration: none; font-size: 13.5px; font-weight: 600; }
+    .btn:hover { border-color: var(--amber); color: var(--amber-2); }
+    .btn-primary { background: var(--amber); border-color: var(--amber); color: #17110a; }
+    .btn-primary:hover { background: var(--amber-2); border-color: var(--amber-2); color: #17110a; }
+    .mg-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
+    .mg-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: clamp(34px, 5vw, 52px); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .mg-strip > div { display: flex; flex-direction: column; gap: 3px; padding: 16px 18px; border-left: 1px solid var(--line); }
+    .mg-strip > div:first-child { border-left: 0; padding-left: 0; }
+    .mg-strip strong { font-family: var(--serif); font-weight: 400; font-size: 1.5rem; line-height: 1.1; letter-spacing: -0.02em; }
+    .mg-strip span { font-size: 11px; line-height: 1.4; color: var(--dim); }
+    .panel { border: 1px solid var(--line); background: var(--band); padding: clamp(16px, 2.4vw, 26px); }
+    .panel-head { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+    .panel-head h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.4rem; letter-spacing: -0.02em; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 8px; border: 1px solid var(--line-2); color: var(--muted); white-space: nowrap; }
+    .sev-CRITICAL { color: #17110a; background: var(--amber); border-color: var(--amber); }
+    .sev-HIGH { color: var(--red); border-color: rgba(255,156,149,0.5); }
+    .sev-MEDIUM { color: var(--blue); border-color: rgba(153,207,255,0.4); }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.mg-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 560px; }
+    table.mg-table th { text-align: left; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); font-weight: 400; padding: 0 12px 8px 0; border-bottom: 1px solid var(--line-2); white-space: nowrap; }
+    table.mg-table td { padding: 11px 12px 11px 0; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--muted); }
+    table.mg-table td:first-child { color: var(--ink); }
+    table.mg-table td.mono, table.mg-table th.mono { font-family: var(--mono); font-size: 11.5px; white-space: nowrap; }
+    .alert-list { list-style: none; margin: 0; padding: 0; }
+    .alert-row { display: grid; grid-template-columns: 74px 92px minmax(0, 1fr); gap: 12px; align-items: start; padding: 13px 0; border-top: 1px solid var(--line); }
+    .alert-row:first-child { border-top: 0; }
+    .alert-time { font-family: var(--mono); font-size: 11px; color: var(--dim); padding-top: 3px; }
+    .alert-body strong { display: block; font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em; color: var(--ink); margin-bottom: 3px; }
+    .alert-body p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+    .chart-wrap { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+    .chart-wrap svg { display: block; width: 100%; height: 130px; }
+    .chart-foot { display: flex; justify-content: space-between; gap: 12px; font-family: var(--mono); font-size: 10px; color: var(--dim); margin-top: 6px; }
+    .rules-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; border-top: 1px solid var(--line-2); }
+    .rule-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); align-items: start; }
+    .rule-row code { font-family: var(--mono); font-size: 11.5px; color: var(--ink); }
+    .rule-row p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+    .compare { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 680px; }
+    .compare th, .compare td { text-align: left; vertical-align: top; padding: 14px 14px 14px 0; border-bottom: 1px solid var(--line); color: var(--muted); }
+    .compare th { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); font-weight: 400; border-bottom-color: var(--line-2); }
+    .compare td:first-child { color: var(--ink); width: 26%; }
+    .compare .us { color: var(--ink); background: rgba(255,179,107,0.07); padding-left: 12px; }
+    .compare td.us { border-left: 2px solid var(--amber); }
+    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 8px; }
+    .step-card { border-top: 1px solid var(--line-2); padding-top: 14px; }
+    .step-card .n { font-family: var(--mono); font-size: 10px; color: var(--amber); letter-spacing: 0.1em; }
+    .step-card h3 { margin: 8px 0 6px; font-family: var(--serif); font-weight: 400; font-size: 1.2rem; }
+    .step-card p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--muted); }
+    pre.mg-code { margin: 14px 0 0; padding: 16px; background: #060b0c; border: 1px solid var(--line); color: #dbe7e1; font-family: var(--mono); font-size: 11.5px; line-height: 1.7; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .downloads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 8px; }
+    .dl { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line-2); padding: 18px; text-decoration: none; min-height: 44px; }
+    .dl:hover { border-color: var(--amber); }
+    .dl strong { font-size: 14.5px; }
+    .dl span { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .dl em { font-family: var(--mono); font-size: 10px; font-style: normal; letter-spacing: 0.1em; text-transform: uppercase; color: var(--amber); }
+    .note-box { border-left: 2px solid var(--amber); padding: 4px 0 4px 16px; margin-top: 20px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .note-box strong { color: var(--ink); }
+    .site-footer { border-top: 1px solid var(--line); padding: 34px 0 22px; color: var(--muted); }
+    .footer-inner { display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: flex-start; }
+    .footer-note { max-width: 46ch; font-size: 12px; margin: 12px 0 0; color: var(--dim); }
+    .footer-nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+    .footer-nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 12.5px; color: var(--muted); text-decoration: none; }
+    .footer-nav a:hover { color: var(--ink); }
+    .footer-bottom { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 10px; color: var(--dim); }
+    @media (max-width: 900px) {
+      .mg-grid { grid-template-columns: minmax(0, 1fr); }
+      .mg-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .mg-strip > div { border-left: 0; border-top: 1px solid var(--line); padding: 14px 0; }
+      .mg-strip > div:first-child { border-top: 0; }
+      .rules-grid { grid-template-columns: minmax(0, 1fr); }
+      .steps { grid-template-columns: minmax(0, 1fr); }
+      .downloads { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (min-width: 901px) { .menu-btn { display: none; } .mobile-menu { display: none !important; } }
+    @media (max-width: 900px) { .desktop-nav { display: none; } .menu-btn { display: inline-flex; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="top">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="PetroTrace home">
+        <svg class="brand-mark" width="32" height="32" viewBox="0 0 34 34" aria-hidden="true" fill="none"><circle cx="17" cy="17" r="14" stroke="currentColor" stroke-width="1.4" opacity=".4"/><path d="M4 20.5c4.2-1.1 5.8-6.9 9.7-6.9 4.3 0 5.1 6.1 9.1 6.1 2.9 0 4.7-2.3 7.2-3.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="17" cy="17" r="2.3" fill="currentColor"/></svg>
+        <span class="brand-copy"><strong>PetroTrace</strong><span>MeterGuard / metering watch</span></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="#feed">Alert feed</a><a href="#catches">What it catches</a><a href="#gap">Why it differs</a><a href="#chain">Chain balance</a><a href="#install">Install</a><a class="nav-pilot" href="index.html">Flare data</a>
+      </nav>
+      <button class="menu-btn" type="button" id="menu-btn" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span class="menu-lines" aria-hidden="true"><i></i><i></i></span></button>
+    </div>
+    <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation" hidden>
+      <a href="#feed">Alert feed</a><a href="#catches">What it catches</a><a href="#gap">Why it differs</a><a href="#chain">Chain balance</a><a href="#install">Install</a><a href="index.html">Flare data</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="mg-hero" aria-labelledby="mg-title">
+      <div class="wrap">
+        <span class="mg-tag">MeterGuard <span class="sep">/</span> Read-only wire tap</span>
+        <div class="mg-grid">
+          <div>
+            <h1 id="mg-title">Every meter change, <em>caught on the wire.</em></h1>
+            <p class="lede">Nigeria lost <strong>9.95 million barrels</strong> of crude in 2024. <strong>5.76 million barrels</strong> of that loss (57.91%) came from measurement error, not theft, per the NEITI 2024 audit. MeterGuard copies the Modbus TCP traffic that already runs between a flow computer and the control room. It reads every poll, flags any change on the wire, and signs a record an auditor can check. It never sends a packet to the meter.</p>
+            <div class="mg-actions">
+              <a class="btn btn-primary" href="meterguard-evidence-sample.pdf" download>Download the sample evidence pack (PDF)</a>
+              <a class="btn" href="#feed">See the test rig feed</a>
+              <a class="btn" href="#gap">Why it differs</a>
+            </div>
+            <p class="source-line">Loss figures: NEITI 2024 Oil and Gas Audit, published 15 December 2026. Penalty figures: NUPRC petroleum measurement regulations. The live feed below is a capture from a real Modbus TCP test rig on loopback, not field data.</p>
+          </div>
+          <aside class="ledger" aria-label="MeterGuard key facts">
+            <p class="label">At a glance <span class="sep">/</span> MeterGuard</p>
+            <dl>
+              <div><dt>Measurement error share</dt><dd><strong>57.91%</strong><span>of 2024 crude loss</span><small>5.76 million barrels from measurement error. Theft was 4.19 million barrels.</small></dd></div>
+              <div><dt>Packets MeterGuard sends</dt><dd><strong>0</strong><span>to the facility</span><small>It copies frames from a span port or tap. The meter does not know it is there.</small></dd></div>
+              <div><dt>NUPRC tamper penalty</dt><dd><strong>$100k</strong><span>to $2m</span><small>Up to $100,000 upstream and up to $2,000,000 downstream under the measurement rules.</small></dd></div>
+            </dl>
+          </aside>
+        </div>
+        <div class="mg-strip" role="group" aria-label="MeterGuard summary">
+          <div><strong>Modbus TCP</strong><span>protocol decoded</span></div>
+          <div><strong>13 rules</strong><span>writes, resets, frozen, drift</span></div>
+          <div><strong>2 chains</strong><span>upstream and downstream balance</span></div>
+          <div><strong>SHA + HMAC</strong><span>signed, verifiable pack</span></div>
+          <div><strong>No agent</strong><span>on the flow computer</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-band" id="feed" aria-labelledby="feed-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="label">01 <span class="sep">/</span> Alert feed</p><h2 id="feed-title">What the wire showed in one test run.</h2></div>
+          <p class="section-intro">This page reads <span class="mono">meterguard-data.json</span>, built from a capture of the Modbus TCP test rig. The rig runs a flow computer, a control room poller, and a tamper script that writes the meter factor, resets the totalizer, sets an alarm, moves the clock, freezes the reading, then goes quiet.</p>
+        </div>
+        <div class="panel" aria-live="polite">
+          <div class="panel-head">
+            <h3>Meter <span id="mg-meter">FLOW-01</span></h3>
+            <span class="chip" id="mg-source">Loading capture details</span>
+          </div>
+          <div class="mg-strip" style="margin-top:0" aria-label="Capture summary">
+            <div><strong id="mg-polls">-</strong><span>polls watched</span></div>
+            <div><strong id="mg-readings">-</strong><span>meter readings</span></div>
+            <div><strong id="mg-alerts">-</strong><span>alerts raised</span></div>
+            <div><strong id="mg-entries">-</strong><span>signed log entries</span></div>
+            <div><strong id="mg-chain">-</strong><span>log status</span></div>
+          </div>
+          <ul class="alert-list" id="mg-alert-list" style="margin-top:14px">
+            <li class="alert-row"><span class="alert-time">-</span><span class="chip">-</span><p class="alert-body">Loading the alert list.</p></li>
+          </ul>
+          <div class="chart-wrap" id="mg-chart-wrap" hidden>
+            <p class="label">Totalizer volume (m3) across the capture</p>
+            <div id="mg-chart"></div>
+            <div class="chart-foot"><span id="mg-chart-start">Start</span><span id="mg-chart-end">End</span></div>
+          </div>
+          <p class="micro-note" id="mg-source-note">The capture file hash and signature are shown in the evidence pack.</p>
+        </div>
+        <div class="note-box"><strong>Read the sample pack.</strong> The PDF carries the same facts in plain words: what MeterGuard watched, every alert, the register map, integrity values and the steps to verify the file. <a href="meterguard-evidence-sample.pdf" download style="color:var(--amber)">Download meterguard-evidence-sample.pdf</a>.</div>
+      </div>
+    </section>
+
+    <section class="section" id="catches" aria-labelledby="catches-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="label">02 <span class="sep">/</span> What it catches</p><h2 id="catches-title">Thirteen rules on every poll.</h2></div>
+          <p class="section-intro">Each rule has a code, a level and a plain reason. A charge write or a reset is critical. A frozen reading or clock drift needs a look before it becomes a loss. The rules read the wire, so a change made at the flow computer shows up even if the control room record is edited later.</p>
+        </div>
+        <div class="rules-grid" id="mg-rules">
+          <div class="rule-row"><div><code>METER_FACTOR_WRITE</code><p>A write to the meter factor was seen on the wire. This changes every volume the meter reports.</p></div><span class="chip sev-CRITICAL">Critical</span></div>
+          <div class="rule-row"><div><code>TOTALIZER_WRITE</code><p>A write to the totalizer register was seen on the wire.</p></div><span class="chip sev-CRITICAL">Critical</span></div>
+          <div class="rule-row"><div><code>TOTALIZER_RESET</code><p>The totalizer fell to zero or near zero. A fall with no flow reason.</p></div><span class="chip sev-CRITICAL">Critical</span></div>
+          <div class="rule-row"><div><code>TOTALIZER_DROP</code><p>The totalizer fell by any amount that flow cannot explain.</p></div><span class="chip sev-CRITICAL">Critical</span></div>
+          <div class="rule-row"><div><code>CONFIG_WRITE</code><p>A write to any metering register was seen on the wire.</p></div><span class="chip sev-HIGH">High</span></div>
+          <div class="rule-row"><div><code>METER_FACTOR_CHANGE</code><p>The meter factor moved more than 0.05% from its last accepted value.</p></div><span class="chip sev-HIGH">High</span></div>
+          <div class="rule-row"><div><code>SOURCE_ALARM</code><p>The meter raised one of its own alarm bits, such as low flow or meter fault.</p></div><span class="chip sev-HIGH">High</span></div>
+          <div class="rule-row"><div><code>REVERSE_FLOW</code><p>The flow rate went negative.</p></div><span class="chip sev-HIGH">High</span></div>
+          <div class="rule-row"><div><code>METER_OFFLINE</code><p>The meter stopped answering the control room.</p></div><span class="chip sev-HIGH">High</span></div>
+          <div class="rule-row"><div><code>METER_EXCEPTION</code><p>The meter refused a request with a Modbus exception.</p></div><span class="chip sev-HIGH">High</span></div>
+          <div class="rule-row"><div><code>FROZEN_READING</code><p>Flow and totalizer both stood still while the meter kept answering. A live meter that stops moving can hide a cut or a bypass.</p></div><span class="chip sev-MEDIUM">Medium</span></div>
+          <div class="rule-row"><div><code>FLOW_SPIKE</code><p>The flow rate jumped by more than half in one poll.</p></div><span class="chip sev-MEDIUM">Medium</span></div>
+          <div class="rule-row"><div><code>CLOCK_DRIFT</code><p>The meter clock is more than two minutes away from the sensor clock. Wrong time breaks every reconciliation window.</p></div><span class="chip sev-MEDIUM">Medium</span></div>
+        </div>
+        <p class="micro-note">A site uses its own register map when its flow computer differs. The map is one small table of field names, addresses and units. The default map in the pack uses holding registers 0 to 19: flow, pressure, temperature, meter factor, totalizer, alarm word, clock and configuration checksum.</p>
+      </div>
+    </section>
+
+    <section class="section section-band" id="gap" aria-labelledby="gap-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="label">03 <span class="sep">/</span> Why it differs</p><h2 id="gap-title">Measurement tools exist. This is the gap.</h2></div>
+          <p class="section-intro">Cloud measurement platforms and vendor meter suites already check readings. Most of them need the data to be pushed to them, and they trust the copy they receive. MeterGuard sits on the wire itself, needs no software on the meter, and works for upstream and downstream in one chain.</p>
+        </div>
+        <div class="table-scroll">
+          <table class="compare">
+            <thead>
+              <tr><th>Question</th><th>Cloud measurement platforms</th><th>Vendor meter suites</th><th class="us">PetroTrace MeterGuard</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>How it gets data</td><td>Flow computers or SCADA push readings and files to a cloud account with an API key.</td><td>Software and licences tied to the vendor's own flow computers and meters.</td><td class="us">Copies the Modbus TCP traffic already on the span port or tap. No API key, no agent on the meter.</td></tr>
+              <tr><td>What it trusts</td><td>The data that was sent to it. If the record is edited before it leaves the site, the cloud sees the edited value.</td><td>The meter's own readings and logs.</td><td class="us">The bytes on the wire. A write seen on the wire is an alert even if the control room never records it.</td></tr>
+              <tr><td>Where it runs</td><td>Cloud service on a subscription.</td><td>Plant or control room server.</td><td class="us">A small on-site sensor. Traffic stays at the facility. The evidence pack is signed offline with a site key.</td></tr>
+              <tr><td>Coverage</td><td>Mostly upstream production metering and proving.</td><td>One vendor's meters.</td><td class="us">Upstream and downstream: flow station, pipeline, terminal, tank and dispenser in one balance.</td></tr>
+              <tr><td>Regulator record</td><td>Signed audit report inside the vendor's account.</td><td>Vendor reports.</td><td class="us">A signed, hash-chained pack a NUPRC or NEITI examiner can verify without the vendor.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="micro-note">The comparison describes the public product pages of measurement platforms such as VeriFlow and Infraops FlowOps, and vendor suites such as ABB SmartCen and Honeywell Measurement IQ, checked in December 2026. Names belong to their owners. MeterGuard does not copy their code or claim their customers.</p>
+      </div>
+    </section>
+
+    <section class="section" id="chain" aria-labelledby="chain-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="label">04 <span class="sep">/</span> Chain balance</p><h2 id="chain-title">One gap, traced from well to pump.</h2></div>
+          <p class="section-intro">A loss rarely sits in one place. It shows up as a difference between two points that should agree. MeterGuard compares the volume moved at each stage, finds the first pair that does not match, and turns the gap into naira at the day's price.</p>
+        </div>
+        <div class="steps">
+          <article class="step-card"><span class="n">STEP 01</span><h3>Read the totals</h3><p>Feed opening and closing totals from the flow station, the pipeline, the terminal, the tank and the dispenser. Cubic metres and barrels are both accepted.</p></article>
+          <article class="step-card"><span class="n">STEP 02</span><h3>Find the first gap</h3><p>For each pair, the function subtracts the downstream volume from the upstream volume. A gap above 0.25% is marked over tolerance.</p></article>
+          <article class="step-card"><span class="n">STEP 03</span><h3>Price the exposure</h3><p>The total gap from first point to last is converted at a price you pass in. Nothing is guessed and no price is built in.</p></article>
+        </div>
+        <pre class="mg-code">from meterguard.engine import chain_balance
+
+result = chain_balance([
+    {"stage": "flow station", "name": "Flow station A", "opening": 1000, "closing": 1100, "unit": "m3"},
+    {"stage": "pipeline",     "name": "Pipeline A-B",   "opening": 5000, "closing": 5099.9, "unit": "m3"},
+    {"stage": "terminal",     "name": "Terminal tank",  "opening": 0,    "closing": 98.5,   "unit": "m3"},
+    {"stage": "dispenser",    "name": "Station pump",   "opening": 0,    "closing": 98.5,   "unit": "m3"},
+], tolerance_pct=0.25, price_ngn_per_bbl=70000)
+
+result["links"]        # which pair leaked, in m3 and percent
+result["exposure_ngn"] # value of the gap from first point to last</pre>
+        <p class="micro-note">The numbers in this example are small round figures used in the unit test, not field data.</p>
+      </div>
+    </section>
+
+    <section class="section section-band" id="install" aria-labelledby="install-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="label">05 <span class="sep">/</span> Install and run</p><h2 id="install-title">Fit it on a span port and read the wire.</h2></div>
+          <p class="section-intro">MeterGuard runs on Linux with Python 3.11. The tap needs raw socket permission, such as a service account with CAP_NET_RAW. The rig below runs on any machine and needs no facility access. It starts a flow computer, a poller and a tap on loopback, then writes a capture.</p>
+        </div>
+        <pre class="mg-code">git clone https://github.com/Ifenuel/petrotrace.git
+cd petrotrace
+pip install -r requirements.txt
+export PYTHONPATH=src
+
+# Run the Modbus TCP test rig and save the capture
+python -m meterguard rig --out out/rig-capture.pcap
+
+# Analyse the capture: pack, PDF and dashboard data
+python -m meterguard replay out/rig-capture.pcap --meter FLOW-01 --out out
+
+# Check the signed pack
+python -m meterguard verify out/meterguard-evidence-FLOW-01.json
+
+# On a real network: copy frames from a span port or tap
+python -m meterguard rig --help</pre>
+        <div class="panel" style="margin-top:22px">
+          <div class="panel-head"><h3>Status</h3><span class="chip">Plain answer</span></div>
+          <p style="margin:0;color:var(--muted);font-size:13.5px;line-height:1.6"><strong style="color:var(--ink)">Tested:</strong> the Modbus TCP decoder, passive capture, all 13 rules, the signed log, chain balance and the PDF, against a real Modbus TCP test rig on loopback. <strong style="color:var(--ink)">Not yet tested:</strong> a live facility span port, a site with its own register map, and a pilot with an operator. The next step is a free pilot at one flow station or depot.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="downloads" aria-labelledby="dl-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="label">06 <span class="sep">/</span> Downloads</p><h2 id="dl-title">Take the record with you.</h2></div>
+          <p class="section-intro">The PDF is the readable record for managers and auditors. The JSON is the signed machine copy. Both come from the same test rig capture and carry the capture file hash.</p>
+        </div>
+        <div class="downloads">
+          <a class="dl" href="meterguard-evidence-sample.pdf" download><em>PDF / 3 pages</em><strong>Sample evidence pack</strong><span>Plain summary, every alert, register map, integrity values, Nigeria facts and the verify steps.</span></a>
+          <a class="dl" href="meterguard-data.json" download><em>JSON / signed data</em><strong>Dashboard data file</strong><span>The facts this page reads, with the register map, rules, readings, alerts and chain status.</span></a>
+          <a class="dl" href="index.html"><em>PetroTrace</em><strong>2025 operator flare records</strong><span>The operator-level gas flaring and oil data, with PDF, Excel and CSV downloads.</span></a>
+          <a class="dl" href="mailto:awoyoemmanuel12@gmail.com?subject=MeterGuard%20pilot%20request"><em>Pilot</em><strong>Request a free pilot</strong><span>Send one site, the flow computer model and the network layout. I reply with the tap plan.</span></a>
+        </div>
+        <p class="micro-note">Built by Awoyo Emmanuel Ifeoluwa. Sources: NEITI 2024 Oil and Gas Audit; NUPRC Nigerian Upstream Petroleum Measurement Regulations 2023; NUPRC downstream measurement rules. Public figures belong to their publishers.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <a class="brand" href="#top" aria-label="Back to the top">
+          <svg class="brand-mark" width="28" height="28" viewBox="0 0 34 34" aria-hidden="true" fill="none"><circle cx="17" cy="17" r="14" stroke="currentColor" stroke-width="1.4" opacity=".4"/><path d="M4 20.5c4.2-1.1 5.8-6.9 9.7-6.9 4.3 0 5.1 6.1 9.1 6.1 2.9 0 4.7-2.3 7.2-3.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="17" cy="17" r="2.3" fill="currentColor"/></svg>
+          <span class="brand-copy"><strong>PetroTrace</strong><span>MeterGuard / metering watch</span></span>
+        </a>
+        <p class="footer-note">MeterGuard copies metering traffic from a span port or tap. It sends nothing to the facility network.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer links">
+        <a href="#feed">Alert feed</a><a href="#gap">Why it differs</a><a href="#install">Install</a><a href="index.html">Flare data</a><a href="https://github.com/Ifenuel/petrotrace" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+    <div class="wrap footer-bottom"><span>Test rig capture, not field data.</span><span id="footer-stamp">Generated from meterguard-data.json</span></div>
+  </footer>
+
+  <script>
+    (function () {
+      var menu = document.getElementById("menu-btn");
+      var links = document.getElementById("mobile-menu");
+      menu.addEventListener("click", function () {
+        var open = menu.getAttribute("aria-expanded") === "true";
+        menu.setAttribute("aria-expanded", String(!open));
+        links.hidden = open;
+      });
+      links.addEventListener("click", function (event) {
+        if (event.target.tagName === "A") { menu.setAttribute("aria-expanded", "false"); links.hidden = true; }
+      });
+
+      function esc(text) {
+        return String(text == null ? "" : text).replace(/[&<>"]/g, function (c) {
+          return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c];
+        });
+      }
+      function num(value) { return value == null ? "-" : Number(value).toLocaleString("en-NG"); }
+
+      fetch("meterguard-data.json", {cache: "no-store"})
+        .then(function (r) { if (!r.ok) throw new Error("load failed"); return r.json(); })
+        .then(function (data) {
+          var s = data.summary || {};
+          document.getElementById("mg-meter").textContent = data.meter_id || "FLOW-01";
+          document.getElementById("mg-source").textContent = "Test rig capture / " + (data.source && data.source.label ? data.source.label : "loopback");
+          document.getElementById("mg-polls").textContent = num(s.polls);
+          document.getElementById("mg-readings").textContent = num(s.readings);
+          document.getElementById("mg-alerts").textContent = num(s.alerts);
+          document.getElementById("mg-entries").textContent = num(data.chain ? data.chain.rows : null);
+          document.getElementById("mg-chain").textContent = data.chain && data.chain.intact ? "Intact" : "Broken";
+          document.getElementById("mg-source-note").textContent =
+            "Capture file SHA-256 " + ((data.source && data.source.sha256) || "").slice(0, 32) +
+            "… / pack signature " + (data.signature || "").slice(0, 32) + "…";
+          document.getElementById("footer-stamp").textContent = "Generated " + (data.generated_at || "").replace("T", " ").slice(0, 19) + " UTC";
+
+          var list = document.getElementById("mg-alert-list");
+          var alerts = data.alerts || [];
+          if (!alerts.length) {
+            list.innerHTML = '<li class="alert-row"><span class="alert-time">-</span><span class="chip">Clear</span><p class="alert-body">No rule fired in this capture window.</p></li>';
+          } else {
+            list.innerHTML = alerts.map(function (a) {
+              var t = (a.time || "").slice(11, 19);
+              return '<li class="alert-row"><span class="alert-time">' + esc(t) + ' UTC</span>' +
+                '<span class="chip sev-' + esc(a.severity) + '">' + esc(a.severity) + '</span>' +
+                '<div class="alert-body"><strong>' + esc(a.code) + '</strong><p>' + esc(a.message) + '</p></div></li>';
+            }).join("");
+          }
+
+          var readings = (data.readings || []).filter(function (r) { return r.totalizer != null; });
+          if (readings.length > 1) {
+            var values = readings.map(function (r) { return Number(r.totalizer); });
+            var min = Math.min.apply(null, values), max = Math.max.apply(null, values);
+            var span = max - min || 1;
+            var w = 800, h = 130, pad = 6;
+            var points = values.map(function (v, i) {
+              var x = pad + (i / (values.length - 1)) * (w - pad * 2);
+              var y = pad + (1 - (v - min) / span) * (h - pad * 2);
+              return x.toFixed(1) + "," + y.toFixed(1);
+            }).join(" ");
+            document.getElementById("mg-chart").innerHTML =
+              '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" role="img" aria-label="Totalizer volume over the capture. It rises, drops to zero at the reset alert, then rises again.">' +
+              '<polyline fill="none" stroke="#ffb36b" stroke-width="2" points="' + points + '"/></svg>';
+            document.getElementById("mg-chart-start").textContent = "Start " + num(min) + " m3";
+            document.getElementById("mg-chart-end").textContent = "End " + num(values[values.length - 1]) + " m3";
+            document.getElementById("mg-chart-wrap").hidden = false;
+          }
+        })
+        .catch(function () {
+          document.getElementById("mg-source").textContent = "Data file did not load";
+          document.getElementById("mg-alert-list").innerHTML =
+            '<li class="alert-row"><span class="alert-time">-</span><span class="chip">Notice</span><p class="alert-body">The data file did not load. Open the sample evidence pack PDF for the same facts.</p></li>';
+        });
+    })();
+  </script>
+</body>
+</html>
