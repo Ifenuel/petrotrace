@@ -32,6 +32,8 @@ def payload(self):
             "/api/nigeria/flare-latest",
             "/api/nigeria/state-ranking",
             "/api/nigeria/spills",
+            "/api/meterguard/analyze",
+            "/api/meterguard/verify",
             "/api/sources",
         ],
     }
