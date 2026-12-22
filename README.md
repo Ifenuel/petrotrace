@@ -1,6 +1,50 @@
 # PetroTrace
 
-Live dashboard: [petrotrace.vercel.app](https://petrotrace.vercel.app)
+Live dashboard: [petrotrace.vercel.app](https://petrotrace.vercel.app)  
+MeterGuard page: [petrotrace.vercel.app/meterguard.html](https://petrotrace.vercel.app/meterguard.html)
+
+PetroTrace has two parts. The first is the public-data view I built for gas flaring by upstream oil and gas operators in Nigeria. The second is MeterGuard, a metering watch that reads Modbus TCP traffic on a facility network and signs a record of every meter change.
+
+## MeterGuard: metering watch for oil facilities
+
+MeterGuard copies the Modbus TCP traffic that already runs between a flow computer and the control room. It reads every poll, raises an alert when a metering value changes or a write appears on the wire, and signs the record so an auditor can check it later. It never opens a connection to a meter and never sends a packet to the facility network.
+
+**The problem it solves.** Nigeria lost 9.95 million barrels of crude in 2024. Of that loss, 5.76 million barrels (57.91%) came from measurement error, not theft, per the NEITI 2024 Oil and Gas Audit published on 15 December 2026. In 2023, measurement error was 2.91 million barrels. The NUPRC petroleum measurement rules set a penalty of up to $100,000 for upstream meter tampering and up to $2 million for downstream tampering. A wrong meter factor, a reset totalizer, a frozen reading or a moved clock can turn real volume into a loss that nobody sees in time.
+
+**How it is different.** Cloud measurement platforms check the readings that flow computers push to them. If a record is edited before it leaves the site, the cloud sees the edited value. MeterGuard sits on the wire instead. It needs no agent on the flow computer, works with the flow computers already in service, and flags a write at the moment it crosses the link. It covers upstream and downstream in one balance, and the evidence pack is signed with the site key so a NUPRC or NEITI examiner can verify it without the vendor.
+
+**What it does.**
+
+- **Passive capture:** copies frames from a span port, a network tap or a saved `.pcap` file. It sends nothing to the meter.
+- **Modbus TCP decoder:** reads function 3, 4, 6, 16, 22 and 23 frames, MBAP framing and TCP streams that arrive in pieces or out of order. It decodes flow, pressure, temperature, meter factor, totalizer, alarm word, meter clock and configuration checksum from a register map. A site with a different flow computer gets its own small register map.
+- **13 rules:** meter factor write, totalizer write, totalizer reset, totalizer drop, configuration write, meter factor change, source alarm, reverse flow, meter offline, meter exception, frozen reading, flow spike and clock drift. Each alert carries a level, a plain sentence and the values behind it.
+- **Signed log:** every reading and every alert goes into a hash-chain. The pack is signed with HMAC-SHA256 and carries the SHA-256 hash of the capture file. A changed entry breaks the chain; a changed pack breaks the signature.
+- **Chain balance:** compares opening and closing totals across flow station, pipeline, terminal, tank and dispenser, finds the first pair that does not match, and converts the gap to naira at a price you pass in.
+- **Evidence pack:** a branded PDF and a JSON pack with the summary, alerts, first and last reading, register map, integrity values and the steps to verify the file.
+
+**Run it.**
+
+```bash
+git clone https://github.com/Ifenuel/petrotrace.git
+cd petrotrace
+pip install -r requirements.txt
+export PYTHONPATH=src
+
+# Modbus TCP test rig: flow computer, poller and read-only tap on loopback
+python -m meterguard rig --out out/rig-capture.pcap
+
+# Analyse a capture: signed pack, PDF and dashboard data
+python -m meterguard replay out/rig-capture.pcap --meter FLOW-01 --out out
+
+# Verify a pack with the site key
+python -m meterguard verify out/meterguard-evidence-FLOW-01.json --key-file out/site.key
+```
+
+The code lives in `src/meterguard/`. The page is `dashboard/meterguard.html`. The sample pack from the test rig is `dashboard/meterguard-evidence-sample.pdf`, and the dashboard data file is `dashboard/meterguard-data.json`.
+
+**Status.** The decoder, passive capture, rules, signed log, chain balance and PDF are tested on a real Modbus TCP test rig on loopback. The live feed on the page is a test rig capture, not field data. A live facility span port, a site with its own register map and a pilot with an operator are not tested yet. A free pilot at one flow station or depot is the next step.
+
+## The 2025 flare view
 
 PetroTrace is the public-data view I built for gas flaring by upstream oil and gas operators in Nigeria. I turn the published government tables into one clear operator-level record: how much gas a company produced, how much it flared, how hard it flared per barrel of oil, and how far it sits above the national average. Every figure links to the source table.
 
