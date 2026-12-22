@@ -68,6 +68,21 @@ def test_service_runs_tampered_sample_in_memory():
     assert "METER_FACTOR_WRITE" in codes and "METER_OFFLINE" in codes
     assert pack["chain"]["intact"] is True
     assert engine.verify_pack(pack, key)["ok"] is True
+
+    # A browser round trip turns 1.0 into 1. The pack must still verify.
+    def js_numbers(value):
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, float) and value.is_integer():
+            return int(value)
+        if isinstance(value, dict):
+            return {k: js_numbers(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [js_numbers(v) for v in value]
+        return value
+
+    round_tripped = js_numbers(json.loads(json.dumps(pack)))
+    assert engine.verify_pack(round_tripped, key)["ok"] is True
     pdf = report.build_pdf(pack)
     assert pdf[:5] == b"%PDF-"
     text = __import__("pdfplumber").open(__import__("io").BytesIO(pdf)).pages[0].extract_text()
