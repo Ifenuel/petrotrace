@@ -725,10 +725,13 @@
         clearError(els.runError);
         var meter = meterOverride || meterId(els.meter.value);
         setBusy(true, "Watching the wire");
-        var params = "meter=" + encodeURIComponent(meter) + "&label=" + encodeURIComponent(label || file.name || "Uploaded capture");
-        fetchJson("/api/meterguard/analyze?" + params, {
+        fetchJson("/api/meterguard/analyze", {
           method: "POST",
-          headers: { "Content-Type": "application/octet-stream" },
+          headers: {
+            "Content-Type": "application/octet-stream",
+            "X-Meter-Id": encodeURIComponent(meter),
+            "X-Source-Label": encodeURIComponent(label || file.name || "Uploaded capture")
+          },
           body: file
         }).then(function (data) {
           if (seq !== state.runSeq) return;
