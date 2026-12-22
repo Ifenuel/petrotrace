@@ -18,12 +18,12 @@
         <span class="brand-copy"><strong>PetroTrace</strong><span>Nigeria upstream flare gap</span></span>
       </a>
       <nav class="desktop-nav" aria-label="Main navigation">
-        <a href="#findings">Findings</a><a href="#operators">Operators</a><a href="#trend">Trend</a><a href="#method">Method</a><a href="#sources">Sources</a><a class="nav-pilot" href="#pilot">Pilot</a>
+        <a href="#findings">Findings</a><a href="#operators">Operators</a><a href="#trend">Trend</a><a href="#method">Method</a><a href="meterguard.html">MeterGuard</a><a class="nav-pilot" href="#pilot">Pilot</a>
       </nav>
       <button class="menu-btn" type="button" id="menu-btn" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span class="menu-lines" aria-hidden="true"><i></i><i></i></span></button>
     </div>
     <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation" hidden>
-      <a href="#findings">Findings</a><a href="#operators">Operators</a><a href="#trend">Trend</a><a href="#method">Method</a><a href="#sources">Sources</a><a href="#pilot">Request a pilot</a>
+      <a href="#findings">Findings</a><a href="#operators">Operators</a><a href="#trend">Trend</a><a href="#method">Method</a><a href="meterguard.html">MeterGuard</a><a href="#pilot">Request a pilot</a>
     </nav>
   </header>
   <main id="main">
@@ -34,7 +34,7 @@
           <div class="hero-main">
             <h1 id="hero-title">Who flares Nigeria's gas, and <em>where the gap sits.</em></h1>
             <p class="lede">In 2025, 67 upstream operators reported gas production. Together they flared <strong id="hero-flared">216.26 Bscf</strong>, or <strong id="hero-pct">7.93%</strong> of all gas produced. I matched each operator's flaring to its oil and condensate production, so you can see who flares most, who flares hardest per barrel, and where the excess sits.</p>
-            <p class="hero-links"><a href="#operators">Operator ranking <span aria-hidden="true">↓</span></a><a href="#trend">2025 monthly trend <span aria-hidden="true">↓</span></a><a href="#pilot">Request an operator pilot <span aria-hidden="true">→</span></a></p>
+            <p class="hero-links"><a href="#operators">Operator ranking <span aria-hidden="true">↓</span></a><a href="#trend">2025 monthly trend <span aria-hidden="true">↓</span></a><a href="meterguard.html">MeterGuard metering watch <span aria-hidden="true">→</span></a></p>
             <p class="source-line">Company data: NUPRC 2025 Annual Report (Nov 2026). Latest NEITI audit: 2024 (published 15 Dec 2026). There is no NEITI 2025 audit yet.</p>
           </div>
           <aside class="ledger" aria-label="Key findings from the 2025 data">
@@ -212,7 +212,7 @@
       <div class="wrap">
         <div class="section-head">
           <div><p class="label">04 <span class="sep">/</span> Method and data notes</p><h2 id="method-title">How I built the 2025 view.</h2></div>
-          <p class="section-intro">I start from the published tables. I keep each value and each blank as the source prints it, match companies with a stable key, check the totals against the report, and publish one clean dataset to this page and the API.</p>
+          <p class="section-intro">I start from the published tables. I keep each value and each blank as the source prints it, match companies with a stable key, check the totals against the report, and publish one clean dataset to this page.</p>
         </div>
         <ol class="method-list">
           <li class="method-step">
@@ -233,7 +233,7 @@
           <li class="method-step">
             <div class="method-top"><span class="method-num">04</span><span class="method-stage">Release</span></div>
             <h3>Check the totals, then publish</h3>
-            <p>Before release I check the data against the published report: total gas produced, total gas flared, non-negative flaring, and one unique record for each operator. The page, the downloads and the API all read the same verified dataset.</p>
+            <p>Before release I check the data against the published report: total gas produced, total gas flared, non-negative flaring, and one unique record for each operator. The page and the downloads read the same verified dataset.</p>
           </li>
         </ol>
         <div class="notes-list">
@@ -241,7 +241,6 @@
           <div class="note-row"><p class="label">Rounding note</p><div><h3>Operator rows sum to 216,256 MMscf.</h3><p>The 67 rounded operator rows add to 216,256 MMscf. The published total in Table 19 is 216,257.7 MMscf, a 1.7 MMscf rounding difference. The national headline uses the published monthly total. Operator shares use the sum of the rounded rows.</p></div></div>
           <div class="note-row"><p class="label">2026 data</p><div><h3>The latest tracker month is May 2026.</h3><p>The Gas Flare Tracker state file has monthly flared gas through May 2026. It is a state-level tracker, so it does not name the operator. I show it as a separate monthly trend and state ranking, and do not mix it into the 2025 operator table.</p></div></div>
           <div class="note-row"><p class="label">Boundary</p><div><h3>Only upstream operators in the published tables.</h3><p>This view covers upstream oil and gas operators that report gas flaring and oil production in the NUPRC 2025 tables. Downstream businesses such as refineries, depots and retail fuel networks sit outside this upstream reporting boundary.</p></div></div>
-          <div class="note-row"><p class="label">Public API</p><div><h3>The same dataset is open as JSON.</h3><p>Every figure on this page is available from the API at <a href="/api" target="_blank" rel="noopener">petrotrace.vercel.app/api</a>. Start at <code>/api/health</code>, then open <code>/api/nigeria/operator-gap</code> for the 76 operator records or <code>/api/nigeria/state-ranking</code> for the state ranking. The API is read-only and needs no key.</p></div></div>
         </div>
 
                 <div class="context-strip">
@@ -285,7 +284,7 @@
         <p class="footer-note">Public-record analysis of Nigerian upstream gas flaring. Built by Awoyo Emmanuel Ifeoluwa.</p>
       </div>
       <nav class="footer-nav" aria-label="Footer links">
-        <a href="#findings">Findings</a><a href="#operators">Operators</a><a href="#trend">Trend</a><a href="#method">Method</a><a href="/api" target="_blank" rel="noopener">API</a><a href="https://github.com/Ifenuel/petrotrace" target="_blank" rel="noopener">GitHub</a>
+        <a href="#findings">Findings</a><a href="#operators">Operators</a><a href="#trend">Trend</a><a href="#method">Method</a><a href="meterguard.html">MeterGuard</a><a href="https://github.com/Ifenuel/petrotrace" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
     <div class="wrap footer-bottom"><span>Data belongs to the cited publishers.</span><span id="generated-stamp">Loading build time</span></div>
