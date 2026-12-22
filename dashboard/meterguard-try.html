@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1112">
+  <meta name="description" content="Test PetroTrace MeterGuard in your browser. Run the sample Modbus TCP capture, or upload your own pcap file. See every alert, download the signed PDF pack and check the record.">
+  <title>Try MeterGuard | PetroTrace live test</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    :root { --pass: #8fe3b0; --fail: #ff9c95; }
+    .tr-hero { padding: clamp(34px, 5vw, 64px) 0 0; }
+    .tr-tag { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--amber); border: 1px solid rgba(255,179,107,0.35); padding: 6px 10px; margin-bottom: 20px; }
+    .tr-hero h1 { max-width: 14ch; }
+    .tr-hero-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
+    .tr-actions { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 26px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid var(--line-2); background: transparent; color: var(--ink); text-decoration: none; font-size: 13.5px; font-weight: 600; transition: border-color .15s ease, background-color .15s ease, color .15s ease; }
+    .btn:hover { border-color: var(--amber); color: var(--amber-2); }
+    .btn-primary { background: var(--amber); border-color: var(--amber); color: #17110a; }
+    .btn-primary:hover { background: var(--amber-2); border-color: var(--amber-2); color: #17110a; }
+    .btn-ghost { border-color: transparent; color: var(--muted); padding: 0 10px; }
+    .btn-ghost:hover { color: var(--ink); }
+    .btn[disabled], .dropzone[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+    .tr-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: clamp(34px, 5vw, 52px); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .tr-strip > div { display: flex; flex-direction: column; gap: 3px; padding: 16px 18px; border-left: 1px solid var(--line); }
+    .tr-strip > div:first-child { border-left: 0; padding-left: 0; }
+    .tr-strip strong { font-family: var(--serif); font-weight: 400; font-size: 1.5rem; line-height: 1.1; letter-spacing: -0.02em; }
+    .tr-strip span { font-size: 11px; line-height: 1.4; color: var(--dim); }
+    .tr-console { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr); gap: clamp(24px, 3.4vw, 44px); align-items: start; }
+    .tr-panel { border: 1px solid var(--line); background: var(--band); padding: clamp(16px, 2.4vw, 28px); min-width: 0; }
+    .tr-panel-head { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+    .tr-panel-head h3 { margin: 0; font-size: 1.35rem; }
+    .tr-chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 8px; border: 1px solid var(--line-2); color: var(--muted); white-space: nowrap; }
+    .tr-chip.pass { color: var(--pass); border-color: rgba(143,227,176,0.45); }
+    .tr-chip.fail { color: var(--fail); border-color: rgba(255,156,149,0.5); }
+    .sev-CRITICAL { color: #17110a; background: var(--amber); border-color: var(--amber); }
+    .sev-HIGH { color: var(--red); border-color: rgba(255,156,149,0.5); }
+    .sev-MEDIUM { color: var(--blue); border-color: rgba(153,207,255,0.4); }
+    .sample-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .sample-card { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--line); background: rgba(255,255,255,0.015); padding: 18px; min-width: 0; }
+    .sample-card .tr-chip { align-self: flex-start; }
+    .sample-card h3 { margin: 2px 0 0; font-size: 1.18rem; }
+    .sample-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .sample-card .btn { margin-top: auto; width: 100%; }
+    .tr-divider { display: flex; align-items: center; gap: 12px; margin: 22px 0 18px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
+    .tr-divider::before, .tr-divider::after { content: ""; height: 1px; background: var(--line); flex: 1; }
+    .dropzone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-height: 152px; padding: 22px 18px; border: 1px dashed var(--line-2); background: rgba(255,255,255,0.012); text-align: center; cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
+    .dropzone:hover, .dropzone.is-drag { border-color: var(--amber); background: rgba(255,179,107,0.05); }
+    .dropzone svg { color: var(--amber); }
+    .dropzone strong { font-size: 14px; font-weight: 600; }
+    .dropzone span { font-size: 12px; line-height: 1.5; color: var(--dim); max-width: 44ch; }
+    .dropzone.has-file { border-style: solid; border-color: rgba(255,179,107,0.5); }
+    .dropzone.has-file strong { color: var(--amber-2); overflow-wrap: anywhere; }
+    .form-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; margin-top: 16px; }
+    .form-row .btn { width: 100%; }
+    .tr-field { display: flex; flex-direction: column; gap: 5px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); min-width: 0; }
+    .tr-field input { width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: 0; background: var(--bg); color: var(--ink); padding: 0 12px; font: 14px var(--sans); letter-spacing: 0; text-transform: none; }
+    .tr-field input::placeholder { color: var(--dim); }
+    .tr-field small { font-family: var(--sans); font-size: 11.5px; line-height: 1.45; letter-spacing: 0; text-transform: none; color: var(--dim); }
+    .inline-error { margin-top: 14px; padding: 12px 14px; border-left: 2px solid var(--fail); background: rgba(255,156,149,0.07); color: var(--ink); font-size: 13px; line-height: 1.55; }
+    .privacy-note { display: flex; gap: 10px; margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--line); color: var(--dim); font-size: 12px; line-height: 1.6; }
+    .privacy-note svg { flex-shrink: 0; margin-top: 2px; color: var(--pass); }
+    .side-steps { margin: 0; padding: 0; list-style: none; }
+    .side-steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding: 14px 0; border-top: 1px solid var(--line); }
+    .side-steps li:first-child { border-top: 0; padding-top: 0; }
+    .side-steps .n { font-family: var(--serif); font-size: 1.25rem; line-height: 1.1; color: var(--amber); }
+    .side-steps strong { display: block; font-size: 13.5px; font-weight: 650; color: var(--ink); }
+    .side-steps p { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+    .side-note { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--line-2); color: var(--dim); font-size: 12px; line-height: 1.6; }
+    .empty-state { border: 1px dashed var(--line-2); padding: clamp(28px, 5vw, 48px) clamp(18px, 4vw, 36px); text-align: center; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .empty-state strong { display: block; margin-bottom: 6px; font-family: var(--serif); font-weight: 400; font-size: 1.5rem; letter-spacing: -0.02em; color: var(--ink); }
+    .result-top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .result-banner { border-left: 2px solid var(--amber); padding: 4px 0 4px 14px; margin: 16px 0 4px; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+    .result-banner strong { color: var(--ink); }
+    .result-banner.clean { border-left-color: var(--pass); }
+    .result-stats { margin-top: 0; }
+    .result-meta { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 14px; }
+    .alert-list { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--line); }
+    .alert-row { display: grid; grid-template-columns: 64px 84px minmax(0, 1fr); gap: 10px; align-items: start; padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .alert-time { font-family: var(--mono); font-size: 10.5px; color: var(--dim); padding-top: 3px; white-space: nowrap; }
+    .alert-row .tr-chip { justify-content: center; padding-left: 5px; padding-right: 5px; }
+    .alert-body strong { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; color: var(--ink); margin-bottom: 3px; overflow-wrap: anywhere; }
+    .alert-body p { margin: 0; font-size: 12.8px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
+    .alert-clean { padding: 16px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+    .chart-wrap { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 16px; }
+    .chart-wrap svg { display: block; width: 100%; height: 140px; }
+    .chart-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-family: var(--mono); font-size: 10px; color: var(--dim); margin-top: 6px; }
+    .result-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-top: 20px; }
+    .result-facts > div { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-left: 1px solid var(--line); min-width: 0; }
+    .result-facts > div:first-child { border-left: 0; padding-left: 0; }
+    .result-facts span { font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+    .result-facts strong { font-family: var(--serif); font-weight: 400; font-size: 1.32rem; line-height: 1.15; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+    .result-facts small { font-size: 11px; line-height: 1.4; color: var(--dim); }
+    .dl-actions { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: 20px; }
+    .result-hash { margin: 14px 0 0; font-family: var(--mono); font-size: 10.5px; line-height: 1.65; color: var(--dim); overflow-wrap: anywhere; }
+    .verify-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr); gap: clamp(24px, 3.4vw, 44px); align-items: start; }
+    .verify-actions { display: flex; flex-wrap: wrap; gap: 10px 12px; }
+    .verify-actions .btn { flex: 1 1 210px; }
+    .verify-pick { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+    .verify-result { margin-top: 18px; border: 1px solid var(--line-2); padding: 18px; background: rgba(255,255,255,0.012); }
+    .verify-result.is-pass { border-color: rgba(143,227,176,0.5); background: rgba(143,227,176,0.05); }
+    .verify-result.is-fail { border-color: rgba(255,156,149,0.5); background: rgba(255,156,149,0.05); }
+    .verify-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+    .verify-status { font-family: var(--mono); font-size: 27px; font-weight: 700; letter-spacing: 0.04em; line-height: 1; }
+    .verify-result.is-pass .verify-status { color: var(--pass); }
+    .verify-result.is-fail .verify-status { color: var(--fail); }
+    .verify-result.is-idle .verify-status { color: var(--amber); font-size: 19px; letter-spacing: 0.02em; }
+    .verify-detail { margin: 10px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+    .verify-checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 16px; border-top: 1px solid var(--line); }
+    .verify-checks > div { padding: 12px 14px 0 0; min-width: 0; }
+    .verify-checks span { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+    .verify-checks strong { display: block; margin-top: 3px; font-size: 13px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+    .verify-note { margin: 14px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--dim); }
+    .verify-help { border-top: 1px solid var(--line-2); padding-top: 16px; }
+    .verify-help h3 { margin: 0 0 10px; font-size: 1.2rem; }
+    .verify-help dl { margin: 0; }
+    .verify-help dt { margin-top: 14px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--dim); }
+    .verify-help dt:first-child { margin-top: 0; }
+    .verify-help dd { margin: 5px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .how-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; border-top: 1px solid var(--line-2); padding-top: 22px; }
+    .how-card .n { font-family: var(--mono); font-size: 10px; color: var(--amber); letter-spacing: 0.1em; }
+    .how-card h3 { margin: 9px 0 7px; font-size: 1.22rem; }
+    .how-card p { margin: 0; color: var(--muted); font-size: 13.2px; line-height: 1.65; }
+    .status-box { border: 1px solid var(--line-2); padding: 18px; margin-top: 26px; background: rgba(255,255,255,0.012); color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .status-box strong { color: var(--ink); font-weight: 650; }
+    .guide-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(260px, 0.9fr); gap: clamp(24px, 3.4vw, 44px); align-items: start; }
+    .guide-steps { margin: 0; padding: 0; list-style: none; counter-reset: gstep; }
+    .guide-steps li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; padding: 16px 0; border-top: 1px solid var(--line); }
+    .guide-steps li:first-child { border-top: 0; padding-top: 0; }
+    .guide-steps li::before { counter-increment: gstep; content: counter(gstep); font-family: var(--serif); font-size: 1.35rem; line-height: 1.15; color: var(--amber); }
+    .guide-steps strong { display: block; color: var(--ink); font-size: 13.8px; font-weight: 650; }
+    .guide-steps p { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.62; }
+    .code-line { display: inline-block; padding: 2px 6px; background: #060b0c; border: 1px solid var(--line); font-family: var(--mono); font-size: 11px; color: #dbe7e1; overflow-wrap: anywhere; }
+    .sample-downloads { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+    .sample-downloads a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 10px 14px; border: 1px solid var(--line); text-decoration: none; color: var(--ink); font-size: 13px; }
+    .sample-downloads a:hover { border-color: var(--amber); color: var(--amber-2); }
+    .sample-downloads a span { font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); white-space: nowrap; }
+    .site-footer { border-top: 1px solid var(--line); padding: 34px 0 22px; color: var(--muted); }
+    .footer-inner { display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: flex-start; }
+    .footer-note { max-width: 46ch; font-size: 12px; margin: 12px 0 0; color: var(--dim); }
+    .footer-nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+    .footer-nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 12.5px; color: var(--muted); text-decoration: none; }
+    .footer-nav a:hover { color: var(--ink); }
+    .footer-bottom { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 10px; color: var(--dim); }
+    .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid rgba(23,17,10,0.3); border-top-color: #17110a; border-radius: 50%; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spin { animation: none; } * { transition: none !important; } html { scroll-behavior: auto; } }
+    @media (max-width: 960px) {
+      .tr-hero-grid, .tr-console, .verify-grid, .guide-grid { grid-template-columns: minmax(0, 1fr); }
+      .tr-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tr-strip > div { border-left: 0; border-top: 1px solid var(--line); padding: 14px 0; }
+      .tr-strip > div:first-child { border-top: 0; }
+      .how-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    }
+    @media (max-width: 760px) {
+      .sample-grid, .form-row { grid-template-columns: minmax(0, 1fr); }
+      .result-facts { grid-template-columns: 1fr 1fr; }
+      .result-facts > div { padding: 12px 12px 12px 0; border-left: 0; }
+      .result-facts > div:nth-child(even) { padding-left: 14px; border-left: 1px solid var(--line); }
+      .result-facts > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+      .verify-checks { grid-template-columns: minmax(0, 1fr); }
+      .verify-checks > div { padding: 10px 0; border-top: 1px solid var(--line); }
+      .verify-checks > div:first-child { border-top: 0; }
+      .alert-row { grid-template-columns: 60px 78px minmax(0, 1fr); gap: 8px; }
+      .tr-actions .btn { flex: 1 1 100%; }
+      .dl-actions .btn { flex: 1 1 100%; }
+    }
+    @media (max-width: 380px) {
+      .alert-row { grid-template-columns: 1fr auto; }
+      .alert-time { grid-column: 1; grid-row: 1; }
+      .alert-row .tr-chip { grid-column: 2; grid-row: 1; }
+      .alert-body { grid-column: 1 / -1; grid-row: 2; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="top">
+    <div class="wrap header-inner">
+      <a class="brand" href="meterguard.html" aria-label="MeterGuard overview">
+        <svg class="brand-mark" width="32" height="32" viewBox="0 0 34 34" aria-hidden="true" fill="none"><circle cx="17" cy="17" r="14" stroke="currentColor" stroke-width="1.4" opacity=".4"/><path d="M4 20.5c4.2-1.1 5.8-6.9 9.7-6.9 4.3 0 5.1 6.1 9.1 6.1 2.9 0 4.7-2.3 7.2-3.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="17" cy="17" r="2.3" fill="currentColor"/></svg>
+        <span class="brand-copy"><strong>PetroTrace</strong><span>MeterGuard / try it live</span></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="#run">Test a capture</a><a href="#how">How it checks</a><a href="#verify">Verify</a><a href="#guide">Capture guide</a><a class="nav-pilot" href="meterguard.html">Overview</a>
+      </nav>
+      <button class="menu-btn" type="button" id="menu-btn" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span class="menu-lines" aria-hidden="true"><i></i><i></i></span></button>
+    </div>
+    <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation" hidden>
+      <a href="#run">Test a capture</a><a href="#how">How it checks</a><a href="#verify">Verify</a><a href="#guide">Capture guide</a><a href="meterguard.html">Overview</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="tr-hero" aria-labelledby="tr-title">
+      <div class="wrap">
+        <span class="tr-tag">MeterGuard <span class="sep">/</span> Public trial run</span>
+        <div class="tr-hero-grid">
+          <div>
+            <h1 id="tr-title">Test MeterGuard on a real wire capture.</h1>
+            <p class="lede">Run the sample flow station, or upload your own Modbus TCP capture. MeterGuard reads the traffic, flags every change on the wire, and signs a record your auditor can check. No install. Your file is used for one run and <strong>not saved</strong>.</p>
+            <div class="tr-actions">
+              <button class="btn btn-primary" type="button" id="hero-run-sample">Run the sample capture</button>
+              <a class="btn" href="#run">Upload your own capture</a>
+              <a class="btn" href="#how">How it checks</a>
+            </div>
+            <p class="source-line">Built for flow stations and depots. The sample is real Modbus TCP traffic from a test rig on loopback, not field data.</p>
+          </div>
+          <aside class="ledger" aria-label="Trial facts">
+            <p class="label">The trial in one look <span class="sep">/</span> MeterGuard</p>
+            <dl>
+              <div><dt>Tampered sample</dt><dd><strong>7</strong><span>alerts</span><small>Meter factor write, totalizer reset, alarm, clock drift, frozen reading and meter offline.</small></dd></div>
+              <div><dt>Clean sample</dt><dd><strong>0</strong><span>alerts</span><small>The same rules run on a normal day. Nothing fires.</small></dd></div>
+              <div><dt>Your upload</dt><dd><strong>3 MB</strong><span>max pcap</span><small>Read in memory for one run. Not stored, not logged, not sent anywhere else.</small></dd></div>
+            </dl>
+          </aside>
+        </div>
+        <div class="tr-strip" role="group" aria-label="MeterGuard trial summary">
+          <div><strong>Modbus TCP</strong><span>decoded on the page</span></div>
+          <div><strong>13 rules</strong><span>writes, resets, frozen, drift</span></div>
+          <div><strong>Signed log</strong><span>hash chain and signature</span></div>
+          <div><strong>PDF + JSON</strong><span>take the record with you</span></div>
+          <div><strong>No agent</strong><span>nothing on the flow computer</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-band" id="run" aria-labelledby="run-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="label">01 <span class="sep">/</span> Choose a capture</p><h2 id="run-title">Run a sample, or bring your own wire file.</h2></div>
+          <p class="section-intro">A capture is a saved copy of the traffic between the control room and the flow computer. Start with a sample to see the result in a moment. Upload your own classic pcap file to test it on your data.</p>
+        </div>
+        <div class="tr-console">
+          <div class="tr-panel">
+            <div class="tr-panel-head">
+              <h3>Test console</h3>
+              <span class="tr-chip" id="console-state">Ready</span>
+            </div>
+            <div class="sample-grid">
+              <article class="sample-card">
+                <span class="tr-chip fail">Tampered day</span>
+                <h3>See what it catches.</h3>
+                <p>A rig poll ran for 43 polls. Someone changes the meter factor, resets the totalizer, trips an alarm, moves the clock, freezes the reading, then cuts the meter off.</p>
+                <button class="btn btn-primary" type="button" data-sample="tampered">Run tampered sample</button>
+              </article>
+              <article class="sample-card">
+                <span class="tr-chip pass">Clean day</span>
+                <h3>See that it stays quiet.</h3>
+                <p>The same meter and rules on 30 normal polls. No write, no reset and no drift. All alerts stay at zero.</p>
+                <button class="btn" type="button" data-sample="clean">Run clean sample</button>
+              </article>
+            </div>
+
+            <div class="tr-divider">or upload your own pcap</div>
+
+            <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-controls="file-input" aria-label="Choose a pcap capture file">
+              <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+              <strong id="drop-title">Drop a .pcap file here, or tap to choose</strong>
+              <span id="drop-help">Classic pcap only, up to 3 MB. Wireshark can save a capture as Wireshark/tcpdump pcap.</span>
+            </div>
+            <input id="file-input" class="sr-only" type="file" accept=".pcap,.cap,application/vnd.tcpdump.pcap,application/octet-stream">
+            <div class="form-row">
+              <label class="tr-field" for="meter-name">Meter name on the report
+                <input id="meter-name" type="text" value="FLOW-01" maxlength="24" autocomplete="off" spellcheck="false" placeholder="FLOW-01">
+                <small>Letters, numbers, dash and underscore. It appears on the PDF and JSON.</small>
+              </label>
+              <button class="btn btn-primary" type="button" id="run-upload" disabled>Run MeterGuard</button>
+            </div>
+            <p class="inline-error" id="run-error" role="alert" hidden></p>
+            <p class="privacy-note">
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="1"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <span>Your file stays in memory for this one run. MeterGuard does not save it, does not log it, and does not send it to another service.</span>
+            </p>
+          </div>
+          <aside class="tr-panel" aria-label="How the trial works">
+            <div class="tr-panel-head"><h3>What the run does</h3><span class="tr-chip">Plain steps</span></div>
+            <ol class="side-steps">
+              <li><span class="n">01</span><div><strong>Reads every poll</strong><p>It decodes the Modbus registers carried in the capture. No packet goes back to the source network.</p></div></li>
+              <li><span class="n">02</span><div><strong>Runs the 13 rules</strong><p>It compares each reading with the one before it, and flags any write message on the wire.</p></div></li>
+              <li><span class="n">03</span><div><strong>Seals the record</strong><p>Readings and alerts go into a hash-chained log. A signature covers the whole pack.</p></div></li>
+              <li><span class="n">04</span><div><strong>Gives you the files</strong><p>Download the branded PDF for people, and the JSON pack for a machine check.</p></div></li>
+            </ol>
+            <p class="side-note">This page runs the same decoder, rules and report builder as the command line tool. The trial signs with a public trial key. A site install uses its own private site key.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="results" aria-labelledby="results-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="label">02 <span class="sep">/</span> Results</p><h2 id="results-title" tabindex="-1">What the wire showed.</h2></div>
+          <p class="section-intro">Every alert below came from a rule that fired on the capture. The signed log shows whether the record stayed whole. Download the pack to keep the same facts in one file.</p>
+        </div>
+        <div class="empty-state" id="results-empty">
+          <strong>No run yet.</strong>
+          Run a sample or upload your capture above. The alerts, chart, signed status and downloads will appear here.
+        </div>
+        <div class="tr-panel" id="results-body" hidden>
+          <div class="result-top">
+            <div><p class="label" style="margin-bottom:4px">Meter under watch</p><h3 id="res-meter">FLOW-01</h3></div>
+            <div class="result-meta">
+              <span class="tr-chip" id="res-source">Capture</span>
+              <span class="tr-chip" id="res-chain">Chain</span>
+              <span class="tr-chip" id="res-signature">Signature</span>
+            </div>
+          </div>
+          <div class="result-banner" id="res-banner"></div>
+          <div class="tr-strip result-stats" role="group" aria-label="Run summary">
+            <div><strong id="res-polls">-</strong><span>polls watched</span></div>
+            <div><strong id="res-readings">-</strong><span>meter readings</span></div>
+            <div><strong id="res-alerts">-</strong><span>alerts raised</span></div>
+            <div><strong id="res-entries">-</strong><span>signed log entries</span></div>
+            <div><strong id="res-packets">-</strong><span>packets read</span></div>
+          </div>
+          <div class="result-facts">
+            <div><span>Totalizer moved</span><strong id="res-totalizer">-</strong><small>first to last reading</small></div>
+            <div><span>Flow rate range</span><strong id="res-flow">-</strong><small>lowest to highest</small></div>
+            <div><span>Meter factor</span><strong id="res-factor">-</strong><small>first to last</small></div>
+            <div><span>Capture time</span><strong id="res-window">-</strong><small id="res-generated">UTC</small></div>
+          </div>
+          <div id="res-alert-wrap">
+            <ul class="alert-list" id="res-alert-list"></ul>
+            <p class="alert-clean" id="res-alert-clean" hidden>No rule fired in this capture window. The meter values stayed inside the rules during the window. It does not prove the meter is correct; it proves no rule fired.</p>
+            <p class="micro-note" id="res-alert-more" hidden></p>
+          </div>
+          <div class="chart-wrap" id="res-chart-wrap" hidden>
+            <p class="label">Totalizer volume (m3) across the capture</p>
+            <div id="res-chart"></div>
+            <div class="chart-foot"><span id="res-chart-start">Start</span><span id="res-chart-end">End</span></div>
+          </div>
+          <div class="dl-actions">
+            <button class="btn btn-primary" type="button" id="dl-pdf">Download evidence pack (PDF)</button>
+            <button class="btn" type="button" id="dl-json">Download signed record (JSON)</button>
+            <button class="btn" type="button" id="verify-latest">Check this pack below</button>
+          </div>
+          <p class="result-hash" id="res-hash"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-band" id="verify" aria-labelledby="verify-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="label">03 <span class="sep">/</span> Verify a pack</p><h2 id="verify-title">Check the signature and the chain yourself.</h2></div>
+          <p class="section-intro">A pack carries a signature and a fingerprint for every log entry. Check the latest run, upload a JSON pack from a download, or change one alert in a copy and watch the check fail.</p>
+        </div>
+        <div class="verify-grid">
+          <div class="tr-panel">
+            <div class="verify-actions">
+              <button class="btn btn-primary" type="button" id="verify-current" disabled>Check the latest pack</button>
+              <button class="btn" type="button" id="verify-tamper" disabled>Tamper test: change one alert</button>
+            </div>
+            <div class="verify-pick">
+              <label class="btn btn-ghost" for="verify-file">Choose a JSON pack to check</label>
+              <input id="verify-file" class="sr-only" type="file" accept=".json,application/json">
+              <span class="micro-note" id="verify-file-name" style="margin:0">Or upload the JSON file that came with a PDF pack.</span>
+            </div>
+            <p class="inline-error" id="verify-error" role="alert" hidden></p>
+            <div class="verify-result is-idle" id="verify-result" aria-live="polite">
+              <div class="verify-head"><span class="verify-status" id="verify-status">Waiting for a pack</span><span class="tr-chip" id="verify-kind">No check yet</span></div>
+              <p class="verify-detail" id="verify-detail">Run a capture above, then check its pack here. The result will say PASS or FAIL in plain words.</p>
+              <div class="verify-checks" id="verify-checks" hidden>
+                <div><span>Signature</span><strong id="vc-signature">-</strong></div>
+                <div><span>Log chain</span><strong id="vc-chain">-</strong></div>
+                <div><span>Entries checked</span><strong id="vc-entries">-</strong></div>
+              </div>
+            </div>
+            <p class="verify-note">Trial packs are signed with PetroTrace's public trial key. This check runs on this server. A site install can check a pack offline with its own private site key.</p>
+          </div>
+          <aside class="verify-help" aria-label="How to read the check">
+            <h3>How to read the result.</h3>
+            <dl>
+              <dt>Signature holds</dt>
+              <dd>The pack matches the key that signed it. Change any field and the signature no longer matches.</dd>
+              <dt>Log chain intact</dt>
+              <dd>Each log entry carries a fingerprint built from the entry and the one before it. Edit a reading or alert and the chain breaks at that entry.</dd>
+              <dt>FAIL</dt>
+              <dd>The file was changed after signing, or it came from another key. Treat the record as not trusted until you get a clean copy.</dd>
+              <dt>What the tamper test does</dt>
+              <dd>It changes one alert message in a copy held in your browser, then sends that copy for a check. The original pack stays clean.</dd>
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="label">04 <span class="sep">/</span> How it checks</p><h2 id="how-title">It reads the wire. It sends nothing back.</h2></div>
+          <p class="section-intro">MeterGuard copies Modbus TCP frames from a span port or network tap. It never opens a connection to the flow computer. The trial on this page runs that same code on a saved file.</p>
+        </div>
+        <div class="how-grid">
+          <article class="how-card"><span class="n">01 / PASSIVE</span><h3>No packet goes to the meter.</h3><p>The tap only copies traffic that already runs between the control room and the flow computer. The meter keeps answering as before, and no software goes on it.</p></article>
+          <article class="how-card"><span class="n">02 / 13 RULES</span><h3>Writes are caught on the wire.</h3><p>A meter factor write, totalizer reset, frozen reading, clock drift or meter cut-off raises a named alert. A change on the wire shows up even if the control room record is edited later.</p></article>
+          <article class="how-card"><span class="n">03 / SIGNED</span><h3>One record, hard to change.</h3><p>Readings and alerts form a hash-chained log. The pack signature covers every entry. The PDF states the same facts in plain words for managers and auditors.</p></article>
+        </div>
+        <div class="status-box">
+          <strong>What this page proves:</strong> the decoder, all 13 rules, the signed log and the PDF work on the sample capture and on a classic pcap capture you upload here, up to 3 MB and 1,200 Modbus exchanges. <strong>What it does not prove:</strong> a live span port at your site, your own register map, or the live connection. Book those in a pilot at one flow station or depot. <a href="meterguard.html#install" style="color:var(--amber)">See the install steps</a> or <a href="meterguard.html" style="color:var(--amber)">read the full overview</a>.
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-band" id="guide" aria-labelledby="guide-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="label">05 <span class="sep">/</span> Capture guide</p><h2 id="guide-title">How to get a capture from your plant.</h2></div>
+          <p class="section-intro">Use a laptop with Wireshark on the span port or network tap between the control room and the flow computer. Copy traffic for two or three minutes. Do not send anything to the meter.</p>
+        </div>
+        <div class="guide-grid">
+          <div>
+            <ol class="guide-steps">
+              <li><div><strong>Copy the metering link.</strong><p>Use the span port or tap on the switch that carries polls between the control room and the flow computer. MeterGuard only reads.</p></div></li>
+              <li><div><strong>Filter Modbus traffic.</strong><p>In Wireshark set the display filter <span class="code-line">tcp.port == 502</span>. If your site uses another port, put that port in the filter.</p></div></li>
+              <li><div><strong>Capture the event you want to test.</strong><p>Two or three minutes of polling is enough. If you already have a pcap with a known change, use that window.</p></div></li>
+              <li><div><strong>Save as pcap, then upload here.</strong><p>In Wireshark choose <strong>File, Save As</strong> and pick <strong>Wireshark/tcpdump pcap</strong>, not pcapng. Keep the file under 3 MB. Your file is used for one run and not kept.</p></div></li>
+            </ol>
+            <p class="micro-note">The trial uses the default register map: flow 0 to 1, pressure 2 to 3, temperature 4 to 5, meter factor 6 to 7, totalizer 8 to 9, alarm word 10, clock 12 to 16 and configuration checksum 18. A site with another map needs a small profile change. That is part of the pilot.</p>
+          </div>
+          <aside class="tr-panel" aria-label="Sample captures">
+            <div class="tr-panel-head"><h3>Sample captures</h3><span class="tr-chip">Test rig</span></div>
+            <p style="margin:0;color:var(--muted);font-size:13px;line-height:1.6">Both files are real Modbus TCP captures from the loopback test rig. Download them and run them on your own machine with the command line tool, or upload them here.</p>
+            <div class="sample-downloads">
+              <a href="meterguard-sample-tampered.pcap" download><span>Tampered / 7 alerts</span><span>PCAP</span></a>
+              <a href="meterguard-sample-clean.pcap" download><span>Clean / 0 alerts</span><span>PCAP</span></a>
+              <a href="meterguard-evidence-sample.pdf" download><span>Sample evidence pack</span><span>PDF</span></a>
+            </div>
+            <p class="side-note">Want to test on site with your own tap? <a href="mailto:awoyoemmanuel12@gmail.com?subject=MeterGuard%20pilot%20request" style="color:var(--amber)">Request a free pilot</a> and send the flow computer model and the network layout.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <a class="brand" href="#top" aria-label="Back to the top">
+          <svg class="brand-mark" width="28" height="28" viewBox="0 0 34 34" aria-hidden="true" fill="none"><circle cx="17" cy="17" r="14" stroke="currentColor" stroke-width="1.4" opacity=".4"/><path d="M4 20.5c4.2-1.1 5.8-6.9 9.7-6.9 4.3 0 5.1 6.1 9.1 6.1 2.9 0 4.7-2.3 7.2-3.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="17" cy="17" r="2.3" fill="currentColor"/></svg>
+          <span class="brand-copy"><strong>PetroTrace</strong><span>MeterGuard / try it live</span></span>
+        </a>
+        <p class="footer-note">MeterGuard copies metering traffic from a span port or tap. It sends nothing to the facility network.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer links">
+        <a href="meterguard.html">Overview</a><a href="#run">Test a capture</a><a href="#verify">Verify</a><a href="#guide">Capture guide</a><a href="https://github.com/Ifenuel/petrotrace" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+    <div class="wrap footer-bottom"><span>Public trial, signed with the trial key.</span><span>Trial files are not kept.</span></div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript">This test needs JavaScript to read a capture file in your browser. Turn it on to use the trial page.</p></noscript>
+
+  <script>
+    (function () {
+      "use strict";
+      var MAX_BYTES = 3 * 1024 * 1024;
+      var state = { file: null, busy: false, current: null, runSeq: 0, toastTimer: null };
+      var $ = function (id) { return document.getElementById(id); };
+      var els = {
+        menu: $("menu-btn"), mobileMenu: $("mobile-menu"),
+        drop: $("dropzone"), fileInput: $("file-input"), dropTitle: $("drop-title"), dropHelp: $("drop-help"),
+        meter: $("meter-name"), runUpload: $("run-upload"), runError: $("run-error"), consoleState: $("console-state"),
+        resultsEmpty: $("results-empty"), resultsBody: $("results-body"), resultsTitle: $("results-title"),
+        sampleButtons: Array.prototype.slice.call(document.querySelectorAll("[data-sample]")),
+        heroRunSample: $("hero-run-sample"),
+        resMeter: $("res-meter"), resSource: $("res-source"), resChain: $("res-chain"), resSignature: $("res-signature"),
+        resBanner: $("res-banner"), resPolls: $("res-polls"), resReadings: $("res-readings"), resAlerts: $("res-alerts"),
+        resEntries: $("res-entries"), resPackets: $("res-packets"), resTotalizer: $("res-totalizer"), resFlow: $("res-flow"),
+        resFactor: $("res-factor"), resWindow: $("res-window"), resGenerated: $("res-generated"),
+        resAlertList: $("res-alert-list"), resAlertClean: $("res-alert-clean"), resAlertMore: $("res-alert-more"),
+        chartWrap: $("res-chart-wrap"), chart: $("res-chart"), chartStart: $("res-chart-start"), chartEnd: $("res-chart-end"),
+        dlPdf: $("dl-pdf"), dlJson: $("dl-json"), verifyLatest: $("verify-latest"), resHash: $("res-hash"),
+        verifyCurrent: $("verify-current"), verifyTamper: $("verify-tamper"), verifyFile: $("verify-file"),
+        verifyFileName: $("verify-file-name"), verifyError: $("verify-error"), verifyResult: $("verify-result"),
+        verifyStatus: $("verify-status"), verifyKind: $("verify-kind"), verifyDetail: $("verify-detail"),
+        verifyChecks: $("verify-checks"), vcSignature: $("vc-signature"), vcChain: $("vc-chain"), vcEntries: $("vc-entries"),
+        toast: $("toast")
+      };
+
+      els.menu.addEventListener("click", function () {
+        var open = els.menu.getAttribute("aria-expanded") === "true";
+        els.menu.setAttribute("aria-expanded", String(!open));
+        els.mobileMenu.hidden = open;
+      });
+      els.mobileMenu.addEventListener("click", function (event) {
+        if (event.target.tagName === "A") {
+          els.menu.setAttribute("aria-expanded", "false");
+          els.mobileMenu.hidden = true;
+        }
+      });
+
+      function esc(text) {
+        return String(text == null ? "" : text).replace(/[&<>"]/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+        });
+      }
+      function num(value, digits) {
+        if (value == null || value === "" || !isFinite(Number(value))) return "-";
+        return Number(value).toLocaleString("en-NG", { maximumFractionDigits: digits == null ? 2 : digits });
+      }
+      function shortHash(value) {
+        var text = String(value || "");
+        return text.length > 20 ? text.slice(0, 12) + "..." + text.slice(-8) : text;
+      }
+      function showToast(message) {
+        els.toast.textContent = message;
+        els.toast.classList.add("show");
+        if (state.toastTimer) clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(function () { els.toast.classList.remove("show"); }, 3200);
+      }
+      function showError(element, message) {
+        element.textContent = message;
+        element.hidden = false;
+      }
+      function clearError(element) {
+        element.textContent = "";
+        element.hidden = true;
+      }
+      function setBusy(busy, message) {
+        state.busy = busy;
+        els.consoleState.textContent = message || (busy ? "Running" : "Ready");
+        els.consoleState.className = "tr-chip" + (busy ? "" : "");
+        els.drop.setAttribute("aria-disabled", String(busy));
+        els.meter.disabled = busy;
+        els.fileInput.disabled = busy;
+        els.sampleButtons.forEach(function (button) { button.disabled = busy; });
+        els.heroRunSample.disabled = busy;
+        els.runUpload.disabled = busy || !state.file;
+        if (busy) {
+          els.runUpload.innerHTML = '<span class="spin" aria-hidden="true"></span>Watching the wire';
+          document.querySelectorAll("[data-sample]").forEach(function (b) { b.dataset.label = b.textContent; b.textContent = "Running..."; });
+        } else {
+          els.runUpload.textContent = "Run MeterGuard";
+          document.querySelectorAll("[data-sample]").forEach(function (b) { if (b.dataset.label) b.textContent = b.dataset.label; });
+        }
+      }
+      function chooseFile(file) {
+        clearError(els.runError);
+        if (!file) {
+          state.file = null;
+          els.drop.classList.remove("has-file");
+          els.dropTitle.textContent = "Drop a .pcap file here, or tap to choose";
+          els.dropHelp.textContent = "Classic pcap only, up to 3 MB. Wireshark can save a capture as Wireshark/tcpdump pcap.";
+          els.runUpload.disabled = true;
+          return;
+        }
+        if (file.size === 0) {
+          state.file = null;
+          showError(els.runError, "This file is empty. Choose a capture file with traffic in it.");
+          return;
+        }
+        if (file.size > MAX_BYTES) {
+          state.file = null;
+          showError(els.runError, "This file is " + (file.size / (1024 * 1024)).toFixed(1) + " MB. The trial takes files up to 3 MB. Trim the capture and try again.");
+          return;
+        }
+        state.file = file;
+        els.drop.classList.add("has-file");
+        els.dropTitle.textContent = file.name;
+        els.dropHelp.textContent = (file.size / 1024).toFixed(1) + " KB selected. Ready to run. Tap to choose another file.";
+        els.runUpload.disabled = state.busy;
+      }
+      els.drop.addEventListener("click", function () { if (!state.busy) els.fileInput.click(); });
+      els.drop.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); if (!state.busy) els.fileInput.click(); }
+      });
+      els.fileInput.addEventListener("change", function () { chooseFile(els.fileInput.files && els.fileInput.files[0]); });
+      ["dragenter", "dragover"].forEach(function (name) {
+        els.drop.addEventListener(name, function (event) { event.preventDefault(); if (!state.busy) els.drop.classList.add("is-drag"); });
+      });
+      ["dragleave", "drop"].forEach(function (name) {
+        els.drop.addEventListener(name, function (event) { event.preventDefault(); els.drop.classList.remove("is-drag"); });
+      });
+      els.drop.addEventListener("drop", function (event) {
+        if (state.busy) return;
+        var file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+        if (file) chooseFile(file);
+      });
+
+      function meterId(input) {
+        var clean = String(input || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 24);
+        return clean || "FLOW-01";
+      }
+
+      function decodePdf(base64) {
+        var raw = atob(base64);
+        var bytes = new Uint8Array(raw.length);
+        for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+        return bytes;
+      }
+
+      function renderChart(readings) {
+        var points = [];
+        for (var i = 0; i < readings.length; i++) {
+          var value = readings[i].totalizer;
+          if (value != null && isFinite(Number(value))) points.push(Number(value));
+        }
+        if (points.length < 2) { els.chartWrap.hidden = true; return; }
+        var step = Math.max(1, Math.ceil(points.length / 180));
+        var shown = [];
+        for (var j = 0; j < points.length; j += step) shown.push(points[j]);
+        if (shown[shown.length - 1] !== points[points.length - 1]) shown.push(points[points.length - 1]);
+        var min = Math.min.apply(null, shown), max = Math.max.apply(null, shown);
+        var span = (max - min) || 1;
+        var w = 800, h = 140, padX = 6, padY = 12;
+        var coords = shown.map(function (value, index) {
+          var x = padX + (index / (shown.length - 1)) * (w - padX * 2);
+          var y = padY + (1 - (value - min) / span) * (h - padY * 2);
+          return x.toFixed(1) + "," + y.toFixed(1);
+        }).join(" ");
+        var grid = "";
+        for (var g = 1; g <= 2; g++) {
+          var gy = padY + (g / 3) * (h - padY * 2);
+          grid += '<line x1="0" y1="' + gy.toFixed(1) + '" x2="' + w + '" y2="' + gy.toFixed(1) + '" stroke="rgba(221,235,229,0.12)" stroke-width="1"/>';
+        }
+        els.chart.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" role="img" aria-label="Totalizer volume across the capture. It runs from ' + esc(num(min, 2)) + ' to ' + esc(num(points[points.length - 1], 2)) + ' cubic metres.">' + grid +
+          '<polyline fill="none" stroke="#ffb36b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="' + coords + '"/></svg>';
+        els.chartStart.textContent = "Start " + num(shown[0], 2) + " m3";
+        els.chartEnd.textContent = "End " + num(shown[shown.length - 1], 2) + " m3";
+        els.chartWrap.hidden = false;
+      }
+
+      function renderResult(data) {
+        var pack = data.pack;
+        state.current = { pack: pack, pdfBase64: data.pdf_base64, pdfBytes: data.pdf_bytes };
+        var s = pack.summary || {};
+        var chain = pack.chain || {};
+        var source = pack.source || {};
+        var alerts = pack.alerts || [];
+        var readings = pack.readings || [];
+        var severity = s.by_severity || {};
+        els.resultsEmpty.hidden = true;
+        els.resultsBody.hidden = false;
+        els.resMeter.textContent = pack.meter_id || "FLOW-01";
+        els.resSource.textContent = "Source: " + (source.label || "Uploaded capture");
+        els.resChain.textContent = chain.intact ? "Log chain intact" : "Log chain broken";
+        els.resChain.className = "tr-chip " + (chain.intact ? "pass" : "fail");
+        els.resSignature.textContent = pack.signature ? "Signed" : "No signature";
+        els.resSignature.className = "tr-chip " + (pack.signature ? "pass" : "fail");
+        var critical = Number(severity.CRITICAL || 0), high = Number(severity.HIGH || 0), medium = Number(severity.MEDIUM || 0);
+        els.resBanner.className = "result-banner" + (alerts.length ? "" : " clean");
+        if (alerts.length) {
+          els.resBanner.innerHTML = "<strong>" + num(alerts.length) + " alert" + (alerts.length === 1 ? "" : "s") + " raised</strong> on " + num(s.polls) + " polls. " + num(critical) + " critical, " + num(high) + " high and " + num(medium) + " medium. The rule names and plain reasons are below.";
+        } else {
+          els.resBanner.innerHTML = "<strong>No alert was raised</strong> on " + num(s.polls) + " polls. The signed log still records every reading in the window.";
+        }
+        els.resPolls.textContent = num(s.polls);
+        els.resReadings.textContent = num(s.readings);
+        els.resAlerts.textContent = num(alerts.length);
+        els.resEntries.textContent = num(chain.rows);
+        els.resPackets.textContent = num(source.packets);
+
+        var totalizer = s.totalizer || {};
+        els.resTotalizer.textContent = (totalizer.delta_m3 == null ? "-" : num(totalizer.delta_m3, 2) + " m3");
+        var flow = s.flow_rate || {};
+        els.resFlow.textContent = (flow.min == null ? "-" : num(flow.min, 1) + " to " + num(flow.max, 1) + " m3/h");
+        var factor = s.meter_factor || {};
+        els.resFactor.textContent = (factor.first == null ? "-" : String(factor.first) + " to " + String(factor.last));
+        var firstTime = (s.first_time || "").slice(11, 19), lastTime = (s.last_time || "").slice(11, 19);
+        els.resWindow.textContent = (firstTime && lastTime) ? firstTime + " to " + lastTime + " UTC" : "-";
+        els.resGenerated.textContent = "Generated " + String(pack.generated_at || "").replace("T", " ").slice(0, 19) + " UTC";
+
+        if (alerts.length) {
+          var rows = alerts.slice(0, 150).map(function (a) {
+            var time = String(a.time || "").slice(11, 19);
+            return '<li class="alert-row"><span class="alert-time">' + esc(time) + ' UTC</span>' +
+              '<span class="tr-chip sev-' + esc(a.severity) + '">' + esc(a.severity) + '</span>' +
+              '<div class="alert-body"><strong>' + esc(a.code) + '</strong><p>' + esc(a.message) + '</p></div></li>';
+          }).join("");
+          els.resAlertList.innerHTML = rows;
+          els.resAlertList.hidden = false;
+          els.resAlertClean.hidden = true;
+          if (alerts.length > 150) {
+            els.resAlertMore.textContent = "Showing the first 150 of " + num(alerts.length) + " alerts. The full list is in the PDF and JSON pack.";
+            els.resAlertMore.hidden = false;
+          } else {
+            els.resAlertMore.hidden = true;
+          }
+        } else {
+          els.resAlertList.innerHTML = "";
+          els.resAlertList.hidden = true;
+          els.resAlertClean.hidden = false;
+          els.resAlertMore.hidden = true;
+        }
+        renderChart(readings);
+        els.resHash.textContent = "Capture SHA-256 " + (source.sha256 || "") + "  /  Pack signature " + (pack.signature || "");
+        els.verifyCurrent.disabled = false;
+        els.verifyTamper.disabled = false;
+        els.verifyResult.className = "verify-result is-idle";
+        els.verifyStatus.textContent = "Ready to check";
+        els.verifyKind.textContent = "Latest run ready";
+        els.verifyKind.className = "tr-chip";
+        els.verifyDetail.textContent = "Check the latest pack below, or run the tamper test. The result will say PASS or FAIL in plain words.";
+        els.verifyChecks.hidden = true;
+      }
+
+      function scrollToResults() {
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        els.resultsBody.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+        try { els.resultsTitle.focus({ preventScroll: true }); } catch (e) {}
+      }
+
+      function fetchJson(url, options, allowNegativeVerdict) {
+        return fetch(url, options).then(function (response) {
+          return response.text().then(function (text) {
+            var data;
+            try { data = text ? JSON.parse(text) : {}; } catch (e) { data = { ok: false, error: "The server sent an answer this page could not read." }; }
+            if (!response.ok || (!allowNegativeVerdict && data.ok === false)) {
+              var error = new Error(data.error || "MeterGuard could not read this capture. Check that it is a classic pcap file and try again.");
+              error.status = response.status;
+              throw error;
+            }
+            return data;
+          });
+        });
+      }
+
+      function runAnalysis(file, label, meterOverride) {
+        if (state.busy) return;
+        var seq = ++state.runSeq;
+        clearError(els.runError);
+        var meter = meterOverride || meterId(els.meter.value);
+        setBusy(true, "Watching the wire");
+        var params = "meter=" + encodeURIComponent(meter) + "&label=" + encodeURIComponent(label || file.name || "Uploaded capture");
+        fetchJson("/api/meterguard/analyze?" + params, {
+          method: "POST",
+          headers: { "Content-Type": "application/octet-stream" },
+          body: file
+        }).then(function (data) {
+          if (seq !== state.runSeq) return;
+          renderResult(data);
+          var count = (data.pack.alerts || []).length;
+          showToast(count ? "Capture analysed. " + count + " alert" + (count === 1 ? "" : "s") + " raised." : "Capture analysed. No alert was raised.");
+          setBusy(false, "Run complete");
+          scrollToResults();
+        }).catch(function (error) {
+          if (seq !== state.runSeq) return;
+          setBusy(false, "Could not run");
+          showError(els.runError, error.message || "MeterGuard could not read this capture. Check that it is a classic pcap file and try again.");
+          showToast("That capture could not be read. See the message above.");
+        });
+      }
+
+      function runSample(kind) {
+        if (state.busy) return;
+        var url = kind === "clean" ? "meterguard-sample-clean.pcap" : "meterguard-sample-tampered.pcap";
+        var label = kind === "clean" ? "clean-capture.pcap" : "tampered-capture.pcap";
+        var meter = kind === "clean" ? "FLOW-CLEAN" : "FLOW-01";
+        clearError(els.runError);
+        var seq = ++state.runSeq;
+        setBusy(true, "Loading sample");
+        fetch(url, { cache: "no-store" }).then(function (response) {
+          if (!response.ok) throw new Error("The sample capture did not load. Try again, or upload your own pcap file.");
+          return response.blob();
+        }).then(function (blob) {
+          if (seq !== state.runSeq) return;
+          var file = new File([blob], label, { type: "application/vnd.tcpdump.pcap" });
+          // Release the busy flag set for loading, then run through the same path.
+          setBusy(false, "Watching the wire");
+          runAnalysis(file, label, meter);
+        }).catch(function (error) {
+          if (seq !== state.runSeq) return;
+          setBusy(false, "Could not run");
+          showError(els.runError, error.message || "The sample capture did not load.");
+        });
+      }
+
+      els.sampleButtons.forEach(function (button) {
+        button.addEventListener("click", function () { runSample(button.getAttribute("data-sample")); });
+      });
+      els.heroRunSample.addEventListener("click", function () { runSample("tampered"); });
+      els.runUpload.addEventListener("click", function () {
+        if (!state.file || state.busy) return;
+        runAnalysis(state.file, state.file.name, null);
+      });
+
+      function download(filename, type, data) {
+        var blob = data instanceof Blob ? data : new Blob([data], { type: type });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      }
+      els.dlPdf.addEventListener("click", function () {
+        if (!state.current) return;
+        var meter = state.current.pack.meter_id || "FLOW-01";
+        download("meterguard-evidence-" + meter + "-trial.pdf", "application/pdf", decodePdf(state.current.pdfBase64));
+        showToast("PDF evidence pack downloaded.");
+      });
+      els.dlJson.addEventListener("click", function () {
+        if (!state.current) return;
+        var meter = state.current.pack.meter_id || "FLOW-01";
+        download("meterguard-evidence-" + meter + "-trial.json", "application/json", JSON.stringify(state.current.pack, null, 2));
+        showToast("Signed JSON record downloaded.");
+      });
+      els.verifyLatest.addEventListener("click", function () {
+        if (!state.current) return;
+        verifyPack(state.current.pack, "pack from this run");
+        $("verify").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      function showVerdict(verdict, pack, kindLabel) {
+        clearError(els.verifyError);
+        var result = els.verifyResult;
+        result.className = "verify-result " + (verdict.ok ? "is-pass" : "is-fail");
+        els.verifyStatus.textContent = verdict.ok ? "PASS" : "FAIL";
+        els.verifyKind.textContent = kindLabel || "Pack check";
+        els.verifyKind.className = "tr-chip " + (verdict.ok ? "pass" : "fail");
+        els.verifyDetail.textContent = verdict.detail || (verdict.ok ? "The signature holds and the log chain is intact." : "This pack did not pass the check.");
+        els.verifyChecks.hidden = false;
+        els.vcSignature.textContent = verdict.signature_ok ? "Holds" : "Does not match";
+        els.vcChain.textContent = verdict.chain_ok ? "Intact" : (verdict.broken_at ? "Broken at entry " + verdict.broken_at : "Broken");
+        els.vcEntries.textContent = pack && pack.entries && pack.entries.length != null ? String(pack.entries.length) : "-";
+        showToast(verdict.ok ? "PASS. Signature holds and the log chain is intact." : "FAIL. The pack changed or came from another key.");
+      }
+
+      function verifyPack(pack, kindLabel) {
+        if (!els.verifyError) return;
+        clearError(els.verifyError);
+        els.verifyResult.className = "verify-result is-idle";
+        els.verifyStatus.textContent = "Checking...";
+        els.verifyKind.textContent = "Working";
+        els.verifyKind.className = "tr-chip";
+        els.verifyDetail.textContent = "Reading the signature and walking the log chain.";
+        els.verifyChecks.hidden = true;
+        fetchJson("/api/meterguard/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pack: pack })
+        }, true).then(function (verdict) {
+          showVerdict(verdict, pack, kindLabel);
+        }).catch(function (error) {
+          els.verifyResult.className = "verify-result is-idle";
+          els.verifyStatus.textContent = "Could not check";
+          els.verifyKind.textContent = "Error";
+          els.verifyKind.className = "tr-chip fail";
+          els.verifyDetail.textContent = "The check could not run. Try again in a moment.";
+          showError(els.verifyError, error.message || "The check could not run. Try again in a moment.");
+          showToast("The check could not run. Try again.");
+        });
+      }
+
+      els.verifyCurrent.addEventListener("click", function () {
+        if (state.current) verifyPack(state.current.pack, "pack from this run");
+      });
+      els.verifyTamper.addEventListener("click", function () {
+        if (!state.current) return;
+        var copy = JSON.parse(JSON.stringify(state.current.pack));
+        var changed = false;
+        var entries = copy.entries || [];
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i].kind === "alert") { entries[i].message = "Tampered copy: " + String(entries[i].message || "") + " (changed on purpose)"; changed = true; break; }
+        }
+        if (!changed && entries.length) {
+          entries[0].flow_rate = (Number(entries[0].flow_rate) || 0) + 1;
+          changed = true;
+        }
+        if (!changed) { showToast("This pack has no entry to change."); return; }
+        verifyPack(copy, "changed copy");
+      });
+      els.verifyFile.addEventListener("change", function () {
+        clearError(els.verifyError);
+        var file = els.verifyFile.files && els.verifyFile.files[0];
+        if (!file) return;
+        els.verifyFileName.textContent = file.name;
+        if (file.size > 3 * 1024 * 1024) {
+          showError(els.verifyError, "This JSON file is larger than 3 MB. Choose a trial pack file.");
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function () {
+          var parsed;
+          try { parsed = JSON.parse(String(reader.result)); }
+          catch (e) {
+            showError(els.verifyError, "This file is not valid JSON. Choose the JSON pack that came with the PDF.");
+            showToast("That file is not valid JSON.");
+            return;
+          }
+          var pack = parsed && typeof parsed === "object" && parsed.pack ? parsed.pack : parsed;
+          verifyPack(pack, "uploaded: " + file.name);
+        };
+        reader.onerror = function () { showError(els.verifyError, "The file could not be read. Try again."); };
+        reader.readAsText(file);
+      });
+    })();
+  </script>
+</body>
+</html>

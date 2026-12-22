@@ -33,6 +33,9 @@
     },
     "api/nigeria/*.py": {
       "includeFiles": "data.json"
+    },
+    "api/meterguard/*.py": {
+      "includeFiles": "mgcore/*.py"
     }
   },
   "rewrites": [

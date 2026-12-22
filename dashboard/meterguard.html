@@ -99,12 +99,12 @@
         <span class="brand-copy"><strong>PetroTrace</strong><span>MeterGuard / metering watch</span></span>
       </a>
       <nav class="desktop-nav" aria-label="Main navigation">
-        <a href="#feed">Alert feed</a><a href="#catches">What it catches</a><a href="#gap">Why it differs</a><a href="#chain">Chain balance</a><a href="#install">Install</a><a class="nav-pilot" href="index.html">Flare data</a>
+        <a href="meterguard-try.html">Try it live</a><a href="#feed">Alert feed</a><a href="#catches">What it catches</a><a href="#gap">Why it differs</a><a href="#install">Install</a><a class="nav-pilot" href="index.html">Flare data</a>
       </nav>
       <button class="menu-btn" type="button" id="menu-btn" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span class="menu-lines" aria-hidden="true"><i></i><i></i></span></button>
     </div>
     <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation" hidden>
-      <a href="#feed">Alert feed</a><a href="#catches">What it catches</a><a href="#gap">Why it differs</a><a href="#chain">Chain balance</a><a href="#install">Install</a><a href="index.html">Flare data</a>
+      <a href="meterguard-try.html">Try it live</a><a href="#feed">Alert feed</a><a href="#catches">What it catches</a><a href="#gap">Why it differs</a><a href="#install">Install</a><a href="index.html">Flare data</a>
     </nav>
   </header>
 
@@ -117,9 +117,9 @@
             <h1 id="mg-title">Every meter change, <em>caught on the wire.</em></h1>
             <p class="lede">Nigeria lost <strong>9.95 million barrels</strong> of crude in 2024. <strong>5.76 million barrels</strong> of that loss (57.91%) came from measurement error, not theft, per the NEITI 2024 audit. MeterGuard copies the Modbus TCP traffic that already runs between a flow computer and the control room. It reads every poll, flags any change on the wire, and signs a record an auditor can check. It never sends a packet to the meter.</p>
             <div class="mg-actions">
-              <a class="btn btn-primary" href="meterguard-evidence-sample.pdf" download>Download the sample evidence pack (PDF)</a>
+              <a class="btn btn-primary" href="meterguard-try.html">Try it live with a capture</a>
+              <a class="btn" href="meterguard-evidence-sample.pdf" download>Download the sample evidence pack (PDF)</a>
               <a class="btn" href="#feed">See the test rig feed</a>
-              <a class="btn" href="#gap">Why it differs</a>
             </div>
             <p class="source-line">Loss figures: NEITI 2024 Oil and Gas Audit, published 15 December 2026. Penalty figures: NUPRC petroleum measurement regulations. The live feed below is a capture from a real Modbus TCP test rig on loopback, not field data.</p>
           </div>
@@ -285,6 +285,7 @@ python -m meterguard rig --help</pre>
           <p class="section-intro">The PDF is the readable record for managers and auditors. The JSON is the signed machine copy. Both come from the same test rig capture and carry the capture file hash.</p>
         </div>
         <div class="downloads">
+          <a class="dl" href="meterguard-try.html"><em>Live test</em><strong>Try MeterGuard on a capture</strong><span>Run the sample or upload your own pcap. Get the PDF pack, JSON record and signature check.</span></a>
           <a class="dl" href="meterguard-evidence-sample.pdf" download><em>PDF / 3 pages</em><strong>Sample evidence pack</strong><span>Plain summary, every alert, register map, integrity values, Nigeria facts and the verify steps.</span></a>
           <a class="dl" href="meterguard-data.json" download><em>JSON / signed data</em><strong>Dashboard data file</strong><span>The facts this page reads, with the register map, rules, readings, alerts and chain status.</span></a>
           <a class="dl" href="index.html"><em>PetroTrace</em><strong>2025 operator flare records</strong><span>The operator-level gas flaring and oil data, with PDF, Excel and CSV downloads.</span></a>
