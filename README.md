@@ -162,14 +162,6 @@ I have not had an outside reviewer check the data model.
 - Raw files are not stored in Git. The manifest records the hash of each file I downloaded.
 - The public demo stops at the 2025 operator baseline. It does not model field-level assets, flare capture costs or operator-supplied production data. That is the work of a paid pilot.
 
-## What I want to add next
-
-1. A one-page operator brief for outreach, built from a real operator row.
-2. A multi-year operator history from earlier NEITI audits, so each company shows a trend.
-3. A scheduled refresh that compares new file hashes with the last build and opens a quality issue when a source changes quietly.
-4. A source-by-source PDF parser test set so the NUPRC and NEITI extraction can be checked without opening files by hand.
-5. An outside review of the operator matching and boundary choices with someone who works in upstream reporting.
-
 ## Contact
 
 I am Awoyo Emmanuel Ifeoluwa. I built this to make public oil and gas records easier to check.
