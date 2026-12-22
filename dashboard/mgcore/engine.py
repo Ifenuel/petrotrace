@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import math
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
@@ -20,8 +21,42 @@ def iso(ts: float | None) -> str | None:
     return datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
 
 
+def _normalise(value):
+    """Make whole-number floats and ints hash the same after a JSON round trip."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, float):
+        if not math.isfinite(value):
+            return str(value)
+        if value == 0:
+            return 0
+        if value.is_integer():
+            return int(value)
+        return value
+    if isinstance(value, dict):
+        return {key: _normalise(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_normalise(item) for item in value]
+    return value
+
+
 def canonical(value) -> str:
+    return json.dumps(_normalise(value), sort_keys=True, separators=(",", ":"), default=str)
+
+
+def canonical_legacy(value) -> str:
+    """The old format, kept so packs signed before the number fix still verify."""
     return json.dumps(value, sort_keys=True, separators=(",", ":"), default=str)
+
+
+def _entry_hash(prev: str, body: dict, given: str) -> str | None:
+    expected = hashlib.sha256((prev + canonical(body)).encode()).hexdigest()
+    if hmac.compare_digest(str(given), expected):
+        return expected
+    legacy = hashlib.sha256((prev + canonical_legacy(body)).encode()).hexdigest()
+    if hmac.compare_digest(str(given), legacy):
+        return legacy
+    return None
 
 
 @dataclass
@@ -399,8 +434,8 @@ class Ledger:
             body = {key: value for key, value in entry.items() if key != "hash"}
             if body.get("prev") != prev:
                 return False, body.get("seq", index)
-            expected = hashlib.sha256((prev + canonical(body)).encode()).hexdigest()
-            if not hmac.compare_digest(str(entry.get("hash", "")), expected):
+            expected = _entry_hash(prev, body, entry.get("hash", ""))
+            if expected is None:
                 return False, body.get("seq", index)
             prev = expected
         return True, None
@@ -427,8 +462,11 @@ def verify_pack(pack: dict, secret: bytes) -> dict:
             chain_ok, broken_at = False, index
             break
         body = {key: value for key, value in entry.items() if key != "hash"}
-        expected = hashlib.sha256((prev + canonical(body)).encode()).hexdigest()
-        if body.get("prev") != prev or not hmac.compare_digest(str(entry.get("hash", "")), expected):
+        if body.get("prev") != prev:
+            chain_ok, broken_at = False, body.get("seq", index)
+            break
+        expected = _entry_hash(prev, body, entry.get("hash", ""))
+        if expected is None:
             chain_ok, broken_at = False, body.get("seq", index)
             break
         prev = expected
@@ -436,6 +474,9 @@ def verify_pack(pack: dict, secret: bytes) -> dict:
     body = {key: value for key, value in pack.items() if key != "signature"}
     expected_sig = hmac.new(secret_bytes, canonical(body).encode(), hashlib.sha256).hexdigest()
     signature_ok = bool(given) and hmac.compare_digest(given, expected_sig)
+    if not signature_ok and given:
+        legacy_sig = hmac.new(secret_bytes, canonical_legacy(body).encode(), hashlib.sha256).hexdigest()
+        signature_ok = hmac.compare_digest(given, legacy_sig)
     if not chain_ok:
         detail = f"The log chain is broken at entry {broken_at}."
     elif not signature_ok:
