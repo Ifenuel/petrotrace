@@ -228,6 +228,7 @@ def build_pdf(pack: dict) -> bytes:
     readings = pack.get("readings") or []
     generated = _day(pack.get("generated_at"))
     meter_id = pack.get("meter_id") or "METER-01"
+    trial = bool(pack.get("trial"))
     width = WIDTH - 2 * MARGIN
 
     buffer = BytesIO()
@@ -239,7 +240,8 @@ def build_pdf(pack: dict) -> bytes:
         Paragraph(
             f"Meter <b>{_p(meter_id)}</b>. Source: <b>{_p(source.get('label') or 'Saved capture file')}</b>. "
             f"Prepared {_p(generated)}. MeterGuard copies the traffic that already runs between the flow computer and the control room. "
-            "It sends nothing to the meter and nothing to the internet.",
+            "It sends nothing to the meter and nothing to the internet."
+            + (" This is a trial run on the public PetroTrace page. The pack is signed with the public trial key, so it shows how a signed pack works and is not a site evidence pack." if trial else ""),
             st["subtitle"],
         ),
     ]
@@ -343,17 +345,24 @@ def build_pdf(pack: dict) -> bytes:
         ["Log entries", f"{int(chain.get('rows', 0)):,}", "Readings, alerts and session marks"],
         ["Chain head hash", _care(chain.get("head_hash")), "Fingerprint of the newest entry"],
         ["Capture file hash", _care(source.get("sha256")), "SHA-256 of the saved wire capture"],
-        ["Pack signature", _care(pack.get("signature")), "HMAC-SHA256 with the site key"],
+        ["Pack signature", _care(pack.get("signature")), "HMAC-SHA256 with the trial key" if trial else "HMAC-SHA256 with the site key"],
         ["Sensor", str(source.get("sensor") or "MeterGuard passive tap"), "Read-only on the span port or tap"],
     ]
     story.append(_table(st, ["Item", "Value", "What it means"], integrity_rows, [32 * mm, width - 74 * mm, 42 * mm]))
 
     story.append(Paragraph("How to check this pack", st["h2"]))
-    steps = [
-        "Keep the pack file and the site key safe. The key is set once when MeterGuard is installed.",
-        "Run: python -m meterguard verify <pack.json> --key-file site.key",
-        "Read the line that says PASS or FAIL. PASS means the signature holds and every log entry matches its fingerprint. FAIL means the file or a log entry changed after the capture.",
-    ]
+    if trial:
+        steps = [
+            "This trial pack was signed with PetroTrace's public trial key. It shows how a signed pack works. A site install signs with its own private site key.",
+            "Open petrotrace.vercel.app/meterguard-try and use the Verify a pack section to upload this pack's JSON file.",
+            "Read PASS or FAIL. PASS means the signature holds and every log entry matches its fingerprint. FAIL means the file or a log entry changed after the capture.",
+        ]
+    else:
+        steps = [
+            "Keep the pack file and the site key safe. The key is set once when MeterGuard is installed.",
+            "Run: python -m meterguard verify <pack.json> --key-file site.key",
+            "Read the line that says PASS or FAIL. PASS means the signature holds and every log entry matches its fingerprint. FAIL means the file or a log entry changed after the capture.",
+        ]
     for index, line in enumerate(steps, start=1):
         story.append(Paragraph(f"<b>{index}.</b>&nbsp;&nbsp;{_p(line)}", st["step"]))
     story += [

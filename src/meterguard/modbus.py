@@ -6,6 +6,7 @@ reading with the one before it.
 """
 from __future__ import annotations
 
+import math
 import struct
 from dataclasses import dataclass
 
@@ -71,7 +72,10 @@ def decode_uint32(registers: list[int], offset: int) -> int:
 
 def decode_float32(registers: list[int], offset: int) -> float:
     raw = struct.pack(">HH", registers[offset] & 0xFFFF, registers[offset + 1] & 0xFFFF)
-    return round(struct.unpack(">f", raw)[0], 4)
+    value = struct.unpack(">f", raw)[0]
+    if not math.isfinite(value):
+        return 0.0
+    return round(value, 4)
 
 
 def encode_float32(value: float) -> list[int]:

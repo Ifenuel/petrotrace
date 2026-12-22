@@ -450,6 +450,7 @@ def build_pack(
     analyser: MeterAnalyser,
     source: dict,
     generated_at: str | None = None,
+    trial: bool = False,
 ) -> dict:
     chain_ok, broken_at = ledger.verify_chain(ledger.entries)
     pack = {
@@ -470,6 +471,8 @@ def build_pack(
             "head_hash": ledger.entries[-1]["hash"] if ledger.entries else None,
         },
     }
+    if trial:
+        pack["trial"] = True
     return ledger.seal(pack)
 
 

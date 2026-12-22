@@ -77,12 +77,13 @@ def parse_tcp_packet(data: bytes, linktype: int = 1) -> TcpPacket | None:
     return TcpPacket(0.0, src_ip, dst_ip, src_port, dst_port, seq, flags, payload)
 
 
-def read_pcap(path: str | Path) -> list[tuple[float, bytes, int]]:
-    """Return (timestamp, frame bytes, linktype) for each packet in a pcap file."""
-    raw = Path(path).read_bytes()
+def read_pcap_bytes(raw: bytes, max_packets: int | None = None) -> list[tuple[float, bytes, int]]:
+    """Return (timestamp, frame bytes, linktype) for each packet in pcap bytes."""
     if len(raw) < 24:
-        return []
+        raise ValueError("This file is not a classic pcap capture. Export the capture as a pcap file and try again.")
     magic_bytes = raw[:4]
+    if magic_bytes == b"\x0a\x0d\x0d\x0a":
+        raise ValueError("This is a pcapng file. Open it in Wireshark and save it as Wireshark/tcpdump pcap (not pcapng), then upload it again.")
     if magic_bytes in (b"\xd4\xc3\xb2\xa1", b"\x4d\x3c\xb2\xa1"):
         endian = "<"
         nano = magic_bytes == b"\x4d\x3c\xb2\xa1"
@@ -90,11 +91,13 @@ def read_pcap(path: str | Path) -> list[tuple[float, bytes, int]]:
         endian = ">"
         nano = magic_bytes == b"\xa1\xb2\x3c\x4d"
     else:
-        raise ValueError("This file is not a classic pcap capture.")
+        raise ValueError("This file is not a classic pcap capture. Export the capture from Wireshark as Wireshark/tcpdump pcap and try again.")
     linktype = struct.unpack(endian + "I", raw[20:24])[0]
     packets: list[tuple[float, bytes, int]] = []
     i = 24
     while i + 16 <= len(raw):
+        if max_packets is not None and len(packets) >= max_packets:
+            raise ValueError(f"This capture has more than {max_packets:,} packets. Trim it to a few minutes of polling and try again.")
         ts_sec, ts_frac, incl_len, _orig = struct.unpack(endian + "IIII", raw[i : i + 16])
         i += 16
         if i + incl_len > len(raw):
@@ -104,6 +107,11 @@ def read_pcap(path: str | Path) -> list[tuple[float, bytes, int]]:
         ts = ts_sec + ts_frac / (1e9 if nano else 1e6)
         packets.append((ts, frame, linktype))
     return packets
+
+
+def read_pcap(path: str | Path) -> list[tuple[float, bytes, int]]:
+    """Return (timestamp, frame bytes, linktype) for each packet in a pcap file."""
+    return read_pcap_bytes(Path(path).read_bytes())
 
 
 class Reassembler:
@@ -223,6 +231,10 @@ def exchanges_from_frames(frames: list[tuple[float, str, int, str, int, bytes]])
 
 def analyse_pcap(path: str | Path) -> list[Exchange]:
     return exchanges_from_frames(frames_from_packets(read_pcap(path)))
+
+
+def analyse_pcap_bytes(raw: bytes) -> list[Exchange]:
+    return exchanges_from_frames(frames_from_packets(read_pcap_bytes(raw)))
 
 
 def capture_live(
