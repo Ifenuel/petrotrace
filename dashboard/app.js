@@ -814,6 +814,13 @@
     if (sheet) sheet.addEventListener('click', () => toast('Branded records sheet downloading'));
   }
 
+  // Redraw charts when a folded chart section opens, since hidden SVGs have no width.
+  $$('details.fold').forEach((fold) => fold.addEventListener('toggle', () => {
+    if (!fold.open || !state.data) return;
+    renderTrend(state.data);
+    renderTracker(state.data);
+  }));
+
   let resizeTimer;
   window.addEventListener('resize', () => {
     if (!state.data) return;

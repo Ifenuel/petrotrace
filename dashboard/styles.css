@@ -365,3 +365,36 @@ h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(1.
   .data-table { font-size: 12px; }
   .data-table td:first-child a { font-size: 12.5px; }
 }
+
+
+/* What PetroTrace does */
+.plain-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line); }
+.plain-step { padding: 24px 26px 26px 0; min-width: 0; }
+.plain-step + .plain-step { padding-left: 26px; border-left: 1px solid var(--line); }
+.plain-num { margin: 0 0 14px; font-family: var(--serif); font-size: 2rem; line-height: 1; letter-spacing: -0.03em; color: var(--amber); }
+.plain-step h3 { font-size: clamp(1.1rem, 1.4vw, 1.28rem); max-width: 24ch; }
+.plain-step p:not(.plain-num) { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+.plain-link { margin-top: 14px !important; }
+.plain-link a { display: inline-flex; align-items: center; min-height: 44px; color: var(--amber); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.plain-link a:hover { color: var(--amber-2); }
+
+/* Collapsible detail groups */
+.fold { border-top: 1px solid var(--line-2); margin-top: 30px; }
+.fold:last-child { border-bottom: 1px solid var(--line-2); }
+.fold > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 0; cursor: pointer; color: var(--ink); font-family: var(--sans); font-size: 14px; font-weight: 650; list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: "+"; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; flex: 0 0 22px; border: 1px solid var(--line-2); color: var(--amber); font-family: var(--mono); font-size: 13px; line-height: 1; }
+.fold[open] > summary::before { content: "-"; }
+.fold > summary:hover { color: var(--amber); }
+.fold[open] > summary { color: var(--amber); }
+.fold .compare { margin-top: 8px; padding-top: 0; border-top: 0; }
+.fold .method-list { margin-top: 8px; }
+.fold .notes-list { margin-top: 10px; }
+.fold .source-list { margin-top: 4px; }
+.fold .trend-block { border-top: 0; padding-top: 10px; }
+
+@media (max-width: 960px) {
+  .plain-grid { grid-template-columns: minmax(0, 1fr); }
+  .plain-step { padding: 20px 0 22px; }
+  .plain-step + .plain-step { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+}
