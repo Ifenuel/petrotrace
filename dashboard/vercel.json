@@ -29,19 +29,24 @@
   ],
   "functions": {
     "api/*.py": {
-      "includeFiles": "data.json"
+      "includeFiles": "{data.json,mgcore/*.py}"
     },
     "api/nigeria/*.py": {
       "includeFiles": "data.json"
-    },
-    "api/meterguard/*.py": {
-      "includeFiles": "mgcore/*.py"
     }
   },
   "rewrites": [
     {
       "source": "/api",
       "destination": "/api/health"
+    },
+    {
+      "source": "/api/meterguard/analyze",
+      "destination": "/api/health?action=analyze"
+    },
+    {
+      "source": "/api/meterguard/verify",
+      "destination": "/api/health?action=verify"
     }
   ]
 }
