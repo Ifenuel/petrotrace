@@ -42,7 +42,7 @@ python -m meterguard replay out/rig-capture.pcap --meter FLOW-01 --out out
 python -m meterguard verify out/meterguard-evidence-FLOW-01.json --key-file out/site.key
 ```
 
-The code lives in `src/meterguard/`. The overview page is `dashboard/meterguard.html`. The trial page is `dashboard/meterguard-try.html`, and its serverless functions are in `dashboard/api/meterguard/` with the runtime copy of the core modules in `dashboard/mgcore/`. The sample captures are `dashboard/meterguard-sample-tampered.pcap` and `dashboard/meterguard-sample-clean.pcap`. The sample pack from the test rig is `dashboard/meterguard-evidence-sample.pdf`, and the dashboard data file is `dashboard/meterguard-data.json`.
+The code lives in `src/meterguard/`. The overview page is `dashboard/meterguard.html`. The trial page is `dashboard/meterguard-try.html`. Its two POST actions run in `dashboard/api/health.py`, with the runtime copy of the core modules in `dashboard/mgcore/`. The sample captures are `dashboard/meterguard-sample-tampered.pcap` and `dashboard/meterguard-sample-clean.pcap`. The sample pack from the test rig is `dashboard/meterguard-evidence-sample.pdf`, and the dashboard data file is `dashboard/meterguard-data.json`.
 
 **Status.** The decoder, passive capture, rules, signed log, chain balance and PDF are tested on a real Modbus TCP test rig on loopback. The live feed on the page is a test rig capture, not field data. The trial page runs the sample captures and an uploaded classic pcap file held in memory, and it checks the trial pack signature and chain. A live facility span port, a site with its own register map and a pilot with an operator are not tested yet. A free pilot at one flow station or depot is the next step.
 
@@ -132,7 +132,7 @@ The public API runs at `https://petrotrace.vercel.app`. The data endpoints read 
 | `GET /api/nigeria/flare-latest` | Latest state flare records |
 | `GET /api/nigeria/state-ranking` | State flare ranking for the latest month and the last 12 months |
 | `GET /api/nigeria/spills` | Monthly spill counts and recent operator records |
-| `POST /api/meterguard/analyze?meter=FLOW-01&label=capture.pcap` | Runs MeterGuard on a raw classic pcap request body (up to 3 MB). Returns the trial evidence pack, PDF as base64 and its byte size |
+| `POST /api/meterguard/analyze` | Runs MeterGuard on a raw classic pcap request body (up to 3 MB). Optional `X-Meter-Id` and `X-Source-Label` headers name the run. Returns the trial evidence pack, PDF as base64 and its byte size |
 | `POST /api/meterguard/verify` | Checks the signature and log chain of a MeterGuard trial pack sent as JSON |
 | `GET /api/sources` | Source file manifest with URLs and hashes |
 
