@@ -1,0 +1,593 @@
+{
+  "generated_at": "2026-12-22T12:37:37.298Z",
+  "meter_id": "FLOW-01",
+  "source": {
+    "label": "Modbus TCP test rig on loopback",
+    "sha256": "eee69494eb5667da8c9b708dfd37ebfa5c6f5b3a33ea3792ed97409b0baf3d8e",
+    "bytes": 26364,
+    "packets": 268,
+    "sensor": "MeterGuard passive tap (read-only)",
+    "protocol": "Modbus TCP",
+    "port": 502
+  },
+  "summary": {
+    "meter_id": "FLOW-01",
+    "exchanges": 43,
+    "polls": 43,
+    "responses": 33,
+    "writes": 1,
+    "readings": 33,
+    "alerts": 7,
+    "by_severity": {
+      "CRITICAL": 2,
+      "HIGH": 3,
+      "MEDIUM": 2
+    },
+    "by_code": {
+      "METER_FACTOR_WRITE": 1,
+      "METER_FACTOR_CHANGE": 1,
+      "TOTALIZER_RESET": 1,
+      "SOURCE_ALARM": 1,
+      "CLOCK_DRIFT": 1,
+      "FROZEN_READING": 1,
+      "METER_OFFLINE": 1
+    },
+    "flow_rate": {
+      "min": 120.5,
+      "max": 120.5,
+      "avg": 120.5
+    },
+    "totalizer": {
+      "first": 10000.0,
+      "last": 0.05,
+      "delta_m3": -9999.95
+    },
+    "meter_factor": {
+      "first": 1.0,
+      "last": 0.985
+    },
+    "first_time": "2026-12-22T12:37:29.926Z",
+    "last_time": "2026-12-22T12:37:36.031Z"
+  },
+  "alerts": [
+    {
+      "time": "2026-12-22T12:37:30.326Z",
+      "code": "METER_FACTOR_WRITE",
+      "severity": "CRITICAL",
+      "message": "A write to Meter factor was seen on the wire (function 16). New value: 0.985.",
+      "evidence": {
+        "address": 6,
+        "function": 16,
+        "values": [
+          16252,
+          10486
+        ],
+        "field": "meter_factor",
+        "client": "127.0.0.1:58324"
+      }
+    },
+    {
+      "time": "2026-12-22T12:37:30.327Z",
+      "code": "METER_FACTOR_CHANGE",
+      "severity": "HIGH",
+      "message": "Meter factor moved from 1.0 to 0.985 (1.500% change).",
+      "evidence": {
+        "old": 1.0,
+        "new": 0.985,
+        "change_pct": 1.5
+      }
+    },
+    {
+      "time": "2026-12-22T12:37:30.926Z",
+      "code": "TOTALIZER_RESET",
+      "severity": "CRITICAL",
+      "message": "Totalizer fell from 10,000.03 to 0.00 m3. A fall of 10,000.03 m3 has no flow reason.",
+      "evidence": {
+        "old": 10000.03,
+        "new": 0.0,
+        "drop_m3": 10000.03
+      }
+    },
+    {
+      "time": "2026-12-22T12:37:31.426Z",
+      "code": "SOURCE_ALARM",
+      "severity": "HIGH",
+      "message": "The meter raised an alarm: low flow.",
+      "evidence": {
+        "alarm_word": 1,
+        "bits": [
+          "low flow"
+        ]
+      }
+    },
+    {
+      "time": "2026-12-22T12:37:31.926Z",
+      "code": "CLOCK_DRIFT",
+      "severity": "MEDIUM",
+      "message": "The meter clock is 7231 seconds away from the sensor clock.",
+      "evidence": {
+        "meter_clock": "2026-12-22 10:37 UTC",
+        "drift_seconds": 7231
+      }
+    },
+    {
+      "time": "2026-12-22T12:37:32.726Z",
+      "code": "FROZEN_READING",
+      "severity": "MEDIUM",
+      "message": "Flow rate stayed at exactly 120.5 m3/h with no totalizer movement for 5 polls while the meter kept answering.",
+      "evidence": {
+        "flow_rate": 120.5,
+        "totalizer": 0.05,
+        "polls": 5
+      }
+    },
+    {
+      "time": "2026-12-22T12:37:34.126Z",
+      "code": "METER_OFFLINE",
+      "severity": "HIGH",
+      "message": "The meter went quiet. No response was seen for the last 2 seconds of the capture.",
+      "evidence": {
+        "gap_seconds": 2
+      }
+    }
+  ],
+  "readings": [
+    {
+      "time": "2026-12-22T12:37:29.926Z",
+      "flow_rate": 120.5,
+      "totalizer": 10000.0,
+      "meter_factor": 1.0,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 0
+    },
+    {
+      "time": "2026-12-22T12:37:30.026Z",
+      "flow_rate": 120.5,
+      "totalizer": 10000.01,
+      "meter_factor": 1.0,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 0
+    },
+    {
+      "time": "2026-12-22T12:37:30.126Z",
+      "flow_rate": 120.5,
+      "totalizer": 10000.01,
+      "meter_factor": 1.0,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 0
+    },
+    {
+      "time": "2026-12-22T12:37:30.226Z",
+      "flow_rate": 120.5,
+      "totalizer": 10000.01,
+      "meter_factor": 1.0,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 0
+    },
+    {
+      "time": "2026-12-22T12:37:30.327Z",
+      "flow_rate": 120.5,
+      "totalizer": 10000.02,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 0
+    },
+    {
+      "time": "2026-12-22T12:37:30.426Z",
+      "flow_rate": 120.5,
+      "totalizer": 10000.02,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 0
+    },
+    {
+      "time": "2026-12-22T12:37:30.526Z",
+      "flow_rate": 120.5,
+      "totalizer": 10000.02,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 0
+    },
+    {
+      "time": "2026-12-22T12:37:30.626Z",
+      "flow_rate": 120.5,
+      "totalizer": 10000.03,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 0
+    },
+    {
+      "time": "2026-12-22T12:37:30.726Z",
+      "flow_rate": 120.5,
+      "totalizer": 10000.03,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 0
+    },
+    {
+      "time": "2026-12-22T12:37:30.826Z",
+      "flow_rate": 120.5,
+      "totalizer": 10000.03,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 0
+    },
+    {
+      "time": "2026-12-22T12:37:30.926Z",
+      "flow_rate": 120.5,
+      "totalizer": 0.0,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 0
+    },
+    {
+      "time": "2026-12-22T12:37:31.026Z",
+      "flow_rate": 120.5,
+      "totalizer": 0.01,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 0
+    },
+    {
+      "time": "2026-12-22T12:37:31.126Z",
+      "flow_rate": 120.5,
+      "totalizer": 0.01,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 0
+    },
+    {
+      "time": "2026-12-22T12:37:31.226Z",
+      "flow_rate": 120.5,
+      "totalizer": 0.01,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 0
+    },
+    {
+      "time": "2026-12-22T12:37:31.326Z",
+      "flow_rate": 120.5,
+      "totalizer": 0.02,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 0
+    },
+    {
+      "time": "2026-12-22T12:37:31.426Z",
+      "flow_rate": 120.5,
+      "totalizer": 0.02,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 1
+    },
+    {
+      "time": "2026-12-22T12:37:31.526Z",
+      "flow_rate": 120.5,
+      "totalizer": 0.02,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 1
+    },
+    {
+      "time": "2026-12-22T12:37:31.626Z",
+      "flow_rate": 120.5,
+      "totalizer": 0.03,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 1
+    },
+    {
+      "time": "2026-12-22T12:37:31.726Z",
+      "flow_rate": 120.5,
+      "totalizer": 0.03,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 1
+    },
+    {
+      "time": "2026-12-22T12:37:31.826Z",
+      "flow_rate": 120.5,
+      "totalizer": 0.03,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 1
+    },
+    {
+      "time": "2026-12-22T12:37:31.926Z",
+      "flow_rate": 120.5,
+      "totalizer": 0.04,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 1
+    },
+    {
+      "time": "2026-12-22T12:37:32.026Z",
+      "flow_rate": 120.5,
+      "totalizer": 0.04,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 1
+    },
+    {
+      "time": "2026-12-22T12:37:32.126Z",
+      "flow_rate": 120.5,
+      "totalizer": 0.04,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 1
+    },
+    {
+      "time": "2026-12-22T12:37:32.226Z",
+      "flow_rate": 120.5,
+      "totalizer": 0.05,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 1
+    },
+    {
+      "time": "2026-12-22T12:37:32.326Z",
+      "flow_rate": 120.5,
+      "totalizer": 0.05,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 1
+    },
+    {
+      "time": "2026-12-22T12:37:32.426Z",
+      "flow_rate": 120.5,
+      "totalizer": 0.05,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 1
+    },
+    {
+      "time": "2026-12-22T12:37:32.526Z",
+      "flow_rate": 120.5,
+      "totalizer": 0.05,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 1
+    },
+    {
+      "time": "2026-12-22T12:37:32.626Z",
+      "flow_rate": 120.5,
+      "totalizer": 0.05,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 1
+    },
+    {
+      "time": "2026-12-22T12:37:32.726Z",
+      "flow_rate": 120.5,
+      "totalizer": 0.05,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 1
+    },
+    {
+      "time": "2026-12-22T12:37:32.826Z",
+      "flow_rate": 120.5,
+      "totalizer": 0.05,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 1
+    },
+    {
+      "time": "2026-12-22T12:37:32.926Z",
+      "flow_rate": 120.5,
+      "totalizer": 0.05,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 1
+    },
+    {
+      "time": "2026-12-22T12:37:33.026Z",
+      "flow_rate": 120.5,
+      "totalizer": 0.05,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 1
+    },
+    {
+      "time": "2026-12-22T12:37:33.126Z",
+      "flow_rate": 120.5,
+      "totalizer": 0.05,
+      "meter_factor": 0.985,
+      "pressure": 1450.0,
+      "temperature": 38.2,
+      "alarm_word": 1
+    }
+  ],
+  "chain": {
+    "intact": true,
+    "rows": 40,
+    "broken_at": null,
+    "head_hash": "fcdfd9fd2c4592bf8b78fd642f7892d2a09b54b5128cfb3d9cbce65dfa8f85eb"
+  },
+  "signature": "7a8964015e7342c1283c748a33e9f8cb7bfe3a014599f403114cf3a9944d237c",
+  "register_map": [
+    {
+      "key": "flow_rate",
+      "label": "Flow rate",
+      "address": 0,
+      "count": 2,
+      "unit": "m3/h"
+    },
+    {
+      "key": "pressure",
+      "label": "Static pressure",
+      "address": 2,
+      "count": 2,
+      "unit": "kPa"
+    },
+    {
+      "key": "temperature",
+      "label": "Temperature",
+      "address": 4,
+      "count": 2,
+      "unit": "degC"
+    },
+    {
+      "key": "meter_factor",
+      "label": "Meter factor",
+      "address": 6,
+      "count": 2,
+      "unit": ""
+    },
+    {
+      "key": "totalizer",
+      "label": "Totalizer volume",
+      "address": 8,
+      "count": 2,
+      "unit": "m3"
+    },
+    {
+      "key": "alarm_word",
+      "label": "Source alarm word",
+      "address": 10,
+      "count": 1,
+      "unit": ""
+    },
+    {
+      "key": "clock_year",
+      "label": "Clock year",
+      "address": 12,
+      "count": 1,
+      "unit": ""
+    },
+    {
+      "key": "clock_month",
+      "label": "Clock month",
+      "address": 13,
+      "count": 1,
+      "unit": ""
+    },
+    {
+      "key": "clock_day",
+      "label": "Clock day",
+      "address": 14,
+      "count": 1,
+      "unit": ""
+    },
+    {
+      "key": "clock_hour",
+      "label": "Clock hour",
+      "address": 15,
+      "count": 1,
+      "unit": ""
+    },
+    {
+      "key": "clock_minute",
+      "label": "Clock minute",
+      "address": 16,
+      "count": 1,
+      "unit": ""
+    },
+    {
+      "key": "config_crc",
+      "label": "Configuration checksum",
+      "address": 18,
+      "count": 1,
+      "unit": ""
+    }
+  ],
+  "rules": [
+    {
+      "code": "METER_FACTOR_WRITE",
+      "severity": "CRITICAL",
+      "meaning": "A write to the meter factor was seen on the wire."
+    },
+    {
+      "code": "TOTALIZER_WRITE",
+      "severity": "CRITICAL",
+      "meaning": "A write to the totalizer was seen on the wire."
+    },
+    {
+      "code": "TOTALIZER_RESET",
+      "severity": "CRITICAL",
+      "meaning": "The totalizer fell to zero or near zero."
+    },
+    {
+      "code": "TOTALIZER_DROP",
+      "severity": "CRITICAL",
+      "meaning": "The totalizer fell without a flow reason."
+    },
+    {
+      "code": "CONFIG_WRITE",
+      "severity": "HIGH",
+      "meaning": "A write to a metering register was seen on the wire."
+    },
+    {
+      "code": "METER_FACTOR_CHANGE",
+      "severity": "HIGH",
+      "meaning": "The meter factor moved more than the allowed tolerance."
+    },
+    {
+      "code": "SOURCE_ALARM",
+      "severity": "HIGH",
+      "meaning": "The meter raised one of its own alarm bits."
+    },
+    {
+      "code": "REVERSE_FLOW",
+      "severity": "HIGH",
+      "meaning": "The flow rate went negative."
+    },
+    {
+      "code": "METER_OFFLINE",
+      "severity": "HIGH",
+      "meaning": "The meter stopped answering."
+    },
+    {
+      "code": "METER_EXCEPTION",
+      "severity": "HIGH",
+      "meaning": "The meter refused a request."
+    },
+    {
+      "code": "FROZEN_READING",
+      "severity": "MEDIUM",
+      "meaning": "The flow rate stayed at one value while the meter kept answering."
+    },
+    {
+      "code": "FLOW_SPIKE",
+      "severity": "MEDIUM",
+      "meaning": "The flow rate jumped in one poll."
+    },
+    {
+      "code": "CLOCK_DRIFT",
+      "severity": "MEDIUM",
+      "meaning": "The meter clock is away from the sensor clock."
+    }
+  ]
+}
