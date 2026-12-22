@@ -1,7 +1,8 @@
 # PetroTrace
 
 Live dashboard: [petrotrace.vercel.app](https://petrotrace.vercel.app)  
-MeterGuard page: [petrotrace.vercel.app/meterguard.html](https://petrotrace.vercel.app/meterguard.html)
+MeterGuard page: [petrotrace.vercel.app/meterguard.html](https://petrotrace.vercel.app/meterguard.html)  
+Try MeterGuard live: [petrotrace.vercel.app/meterguard-try.html](https://petrotrace.vercel.app/meterguard-try.html)
 
 PetroTrace has two parts. The first is the public-data view I built for gas flaring by upstream oil and gas operators in Nigeria. The second is MeterGuard, a metering watch that reads Modbus TCP traffic on a facility network and signs a record of every meter change.
 
@@ -21,6 +22,7 @@ MeterGuard copies the Modbus TCP traffic that already runs between a flow comput
 - **Signed log:** every reading and every alert goes into a hash-chain. The pack is signed with HMAC-SHA256 and carries the SHA-256 hash of the capture file. A changed entry breaks the chain; a changed pack breaks the signature.
 - **Chain balance:** compares opening and closing totals across flow station, pipeline, terminal, tank and dispenser, finds the first pair that does not match, and converts the gap to naira at a price you pass in.
 - **Evidence pack:** a branded PDF and a JSON pack with the summary, alerts, first and last reading, register map, integrity values and the steps to verify the file.
+- **Live trial page:** a company can run the sample captures or upload its own classic `.pcap` capture in the browser. The page runs the same decoder, rules and report builder, shows the alerts and totalizer chart, gives the PDF and JSON downloads, and checks the signature and log chain. An uploaded file is held in memory for one request, up to 3 MB and 1,200 Modbus exchanges, and is not saved or logged. Trial packs use a public trial key and say so on the pack.
 
 **Run it.**
 
@@ -40,9 +42,9 @@ python -m meterguard replay out/rig-capture.pcap --meter FLOW-01 --out out
 python -m meterguard verify out/meterguard-evidence-FLOW-01.json --key-file out/site.key
 ```
 
-The code lives in `src/meterguard/`. The page is `dashboard/meterguard.html`. The sample pack from the test rig is `dashboard/meterguard-evidence-sample.pdf`, and the dashboard data file is `dashboard/meterguard-data.json`.
+The code lives in `src/meterguard/`. The overview page is `dashboard/meterguard.html`. The trial page is `dashboard/meterguard-try.html`, and its serverless functions are in `dashboard/api/meterguard/` with the runtime copy of the core modules in `dashboard/mgcore/`. The sample captures are `dashboard/meterguard-sample-tampered.pcap` and `dashboard/meterguard-sample-clean.pcap`. The sample pack from the test rig is `dashboard/meterguard-evidence-sample.pdf`, and the dashboard data file is `dashboard/meterguard-data.json`.
 
-**Status.** The decoder, passive capture, rules, signed log, chain balance and PDF are tested on a real Modbus TCP test rig on loopback. The live feed on the page is a test rig capture, not field data. A live facility span port, a site with its own register map and a pilot with an operator are not tested yet. A free pilot at one flow station or depot is the next step.
+**Status.** The decoder, passive capture, rules, signed log, chain balance and PDF are tested on a real Modbus TCP test rig on loopback. The live feed on the page is a test rig capture, not field data. The trial page runs the sample captures and an uploaded classic pcap file held in memory, and it checks the trial pack signature and chain. A live facility span port, a site with its own register map and a pilot with an operator are not tested yet. A free pilot at one flow station or depot is the next step.
 
 ## The 2025 flare view
 
@@ -114,7 +116,7 @@ The 67 rounded gas rows add to 216,256 MMscf. The published total in Table 19 is
 
 ## API
 
-The public API runs at `https://petrotrace.vercel.app`. It reads the same data that the dashboard loads. Every endpoint returns JSON with the build time, sends `Access-Control-Allow-Origin: *`, and needs no key.
+The public API runs at `https://petrotrace.vercel.app`. The data endpoints read the same files that the dashboard loads. They return JSON, send `Access-Control-Allow-Origin: *`, and need no key. The MeterGuard trial endpoints take a POST request, answer same-origin only, and keep no uploaded file.
 
 | Endpoint | What it returns |
 | --- | --- |
@@ -130,6 +132,8 @@ The public API runs at `https://petrotrace.vercel.app`. It reads the same data t
 | `GET /api/nigeria/flare-latest` | Latest state flare records |
 | `GET /api/nigeria/state-ranking` | State flare ranking for the latest month and the last 12 months |
 | `GET /api/nigeria/spills` | Monthly spill counts and recent operator records |
+| `POST /api/meterguard/analyze?meter=FLOW-01&label=capture.pcap` | Runs MeterGuard on a raw classic pcap request body (up to 3 MB). Returns the trial evidence pack, PDF as base64 and its byte size |
+| `POST /api/meterguard/verify` | Checks the signature and log chain of a MeterGuard trial pack sent as JSON |
 | `GET /api/sources` | Source file manifest with URLs and hashes |
 
 ## Contact
